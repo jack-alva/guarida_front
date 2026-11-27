@@ -1,0 +1,56 @@
+<main class="lp lp-auth">
+  <section class="lp-auth__visual" aria-hidden="true">
+    <!-- TODO imagen: foto de la tienda o del mostrador para el acceso -->
+    <app-image-slot label="Foto de la tienda o del mostrador" medida="1200 × 1400 px" />
+    <div class="lp-auth__scrim"></div>
+    <div class="lp-auth__pitch">
+      <p class="lp-auth__headline">Tu repuesto, apartado con tu nombre.</p>
+      <ul class="lp-auth__points">
+        <li><i class="pi pi-clock"></i> Reserva válida por 48 horas</li>
+        <li><i class="pi pi-wallet"></i> Pagas al recoger en tienda</li>
+        <li><i class="pi pi-car"></i> Confirmamos que le queda a tu auto</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="lp-auth__panel">
+    <div class="lp-auth__box">
+      <a routerLink="/home" class="lp-link lp-link--muted lp-back"><i class="pi pi-arrow-left" aria-hidden="true"></i> Volver al inicio</a>
+
+      <h1 class="lp-title">Inicia sesión</h1>
+      <p class="lp-subtitle">{{ vieneDelPedido ? 'Entra para reservar tu pedido. No perderás lo que añadiste.' : 'Entra a tu cuenta para reservar y seguir tus proformas.' }}</p>
+
+      <form class="lp-auth__form" (ngSubmit)="iniciarSesion()" novalidate>
+        <div class="lp-field">
+          <label for="login-correo">Correo electrónico</label>
+          <input id="login-correo" type="email" name="correo" autocomplete="email" required [(ngModel)]="correo" />
+        </div>
+
+        <div class="lp-field">
+          <label for="login-password">Contraseña</label>
+          <div class="lp-pass">
+            <input id="login-password" [type]="mostrarPassword ? 'text' : 'password'" name="password" autocomplete="current-password"
+              required [(ngModel)]="password" />
+            <button type="button" class="lp-pass__toggle" [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              [attr.aria-pressed]="mostrarPassword" (click)="mostrarPassword = !mostrarPassword">
+              <i class="pi" [class.pi-eye]="!mostrarPassword" [class.pi-eye-slash]="mostrarPassword" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        @if (error) {
+          <p class="lp-alert" role="alert"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i> {{ error }}</p>
+        }
+
+        <button type="submit" class="lp-btn lp-btn--primary lp-btn--block" [disabled]="cargando">
+          @if (cargando) { <span class="lp-spin" aria-hidden="true"></span> Entrando } @else { Iniciar sesión }
+        </button>
+      </form>
+
+      <p class="lp-auth__switch">
+        ¿No tienes cuenta?
+        <a routerLink="/register" queryParamsHandling="preserve">Crea una en un minuto</a>
+      </p>
+    </div>
+  </section>
+</main>

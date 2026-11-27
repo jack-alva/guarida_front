@@ -1,0 +1,147 @@
+<!-- La imagen también abre la ficha con el mouse; para teclado basta "Ver detalles" (una sola parada de tabulación). -->
+<button type="button" class="lp-pcard__plate" tabindex="-1" aria-hidden="true" (click)="abrirFicha()">
+  @if (producto.imagenUrl) {
+    <img [src]="producto.imagenUrl" alt="" loading="lazy" (error)="usarImagenAlternativa($event)" />
+  } @else {
+    <i class="pi pi-image" aria-hidden="true"></i>
+  }
+</button>
+<div class="lp-pcard__body">
+  <span class="lp-pcard__code">{{ producto.codigo }}@if (producto.categoria?.nombre) { · {{ producto.categoria?.nombre }} }</span>
+  <h3 class="lp-pcard__name">{{ producto.nombre }}</h3>
+  <span class="lp-pcard__brand">{{ producto.marcaRepuesto?.nombre }}@if (ficha().numeroParte) { · N.° {{ ficha().numeroParte }} }</span>
+
+  @if (ficha().destacadas.length) {
+    <ul class="lp-pcard__specs" aria-label="Datos clave">
+      @for (dato of ficha().destacadas; track dato) {
+        <li>{{ dato }}</li>
+      }
+    </ul>
+  } @else if (producto.descripcion) {
+    <p class="lp-pcard__desc">{{ producto.descripcion }}</p>
+  }
+
+  @switch (encaje()) {
+    @case ('sirve') {
+      <p class="lp-fit lp-fit--ok"><i class="pi pi-check-circle" aria-hidden="true"></i> Le sirve a tu auto</p>
+    }
+    @case ('no-figura') {
+      <p class="lp-fit lp-fit--muted"><i class="pi pi-info-circle" aria-hidden="true"></i> No figura para tu auto</p>
+    }
+    @case ('sin-datos') {
+      <p class="lp-fit lp-fit--muted"><i class="pi pi-info-circle" aria-hidden="true"></i> Se elige por medidas</p>
+    }
+    @default {
+      @if (vehiculos().length) {
+        <p class="lp-fit"><i class="pi pi-car" aria-hidden="true"></i> {{ vehiculos()[0].nombre }}@if (vehiculos().length > 1) { y {{ vehiculos().length - 1 }} más }</p>
+      }
+    }
+  }
+
+  <button type="button" class="lp-pcard__more" (click)="abrirFicha()">
+    Ver detalles <i class="pi pi-arrow-right" aria-hidden="true"></i>
+  </button>
+
+  <div class="lp-pcard__foot">
+    <div>
+      <span class="lp-pcard__price">S/ {{ precio() | number: '1.2-2' }}</span>
+      <span class="lp-pcard__units" [class.lp-pcard__units--low]="disponibles() > 0 && disponibles() <= 5">
+        @if (enPedido()) { {{ enPedido() }} en tu pedido } @else { {{ disponibles() > 0 ? disponibles() + ' disponibles' : 'Agotado' }} }
+      </span>
+    </div>
+    @if (puedePedir() && disponibles() > 0) {
+      <button type="button" class="lp-btn lp-btn--primary lp-btn--sm" [attr.aria-label]="'Agregar ' + producto.nombre + ' al pedido'"
+        [disabled]="enPedido() >= disponibles()" (click)="agregar()">
+        <i class="pi pi-plus" aria-hidden="true"></i> Agregar
+      </button>
+    }
+  </div>
+</div>
+
+<!-- Ficha de detalles: <dialog> nativo (cierra con Esc, atrapa el foco y queda por encima de todo). -->
+<dialog #dialogoFicha class="lp-dialog" [attr.aria-labelledby]="'ficha-' + producto.idProducto" (click)="alPulsarFicha($event)">
+  <div class="lp-dialog__body">
+    <button type="button" class="lp-dialog__close" aria-label="Cerrar" (click)="cerrarFicha()">
+      <i class="pi pi-times" aria-hidden="true"></i>
+    </button>
+
+    <div class="lp-dialog__media">
+      @if (producto.imagenUrl) {
+        <img [src]="producto.imagenUrl" [alt]="producto.nombre" (error)="usarImagenAlternativa($event)" />
+      } @else {
+        <i class="pi pi-image" aria-hidden="true"></i>
+      }
+    </div>
+
+    <div class="lp-dialog__info">
+      <span class="lp-pcard__code">{{ producto.codigo }}@if (producto.categoria?.nombre) { · {{ producto.categoria?.nombre }} }</span>
+      <h2 class="lp-dialog__title" [id]="'ficha-' + producto.idProducto">{{ producto.nombre }}</h2>
+      <p class="lp-dialog__brand">
+        {{ producto.marcaRepuesto?.nombre }}@if (ficha().numeroParte) { · N.° de parte <span class="lp-mono">{{ ficha().numeroParte }}</span> }
+      </p>
+      @if (producto.descripcion) {
+        <p class="lp-dialog__desc">{{ producto.descripcion }}</p>
+      }
+
+      <h3 class="lp-dialog__subtitle">¿Le sirve a tu auto?</h3>
+      @if (encaje() === 'sirve') {
+        <p class="lp-fit lp-fit--ok lp-fit--lg"><i class="pi pi-check-circle" aria-hidden="true"></i> Sí, figura para tu {{ auto()?.nombre }}.</p>
+      } @else if (encaje() === 'no-figura') {
+        <p class="lp-fit lp-fit--muted lp-fit--lg"><i class="pi pi-info-circle" aria-hidden="true"></i> No figura para tu {{ auto()?.nombre }}.</p>
+      }
+      @if (vehiculos().length) {
+        <ul class="lp-tags lp-dialog__cars" aria-label="Autos compatibles">
+          @for (vehiculo of vehiculos(); track vehiculo.idModelo) {
+            <li class="lp-tag" [class.lp-tag--ok]="vehiculo.idModelo === auto()?.idModelo"><i class="pi pi-car" aria-hidden="true"></i> {{ vehiculo.nombre }}</li>
+          }
+        </ul>
+      }
+      <p class="lp-dialog__note">
+        {{ ficha().nota || (vehiculos().length ? 'Confirma el código de tu repuesto original antes de pagar.' : 'Te confirmamos si le queda a tu auto antes de que pagues.') }}
+        <a routerLink="/home" fragment="contacto" class="lp-dialog__link" (click)="cerrarFicha()">Consúltanos con marca, modelo y año</a>
+      </p>
+
+      @if (filas().length) {
+        <h3 class="lp-dialog__subtitle">Ficha técnica</h3>
+        <dl class="lp-kv lp-dialog__specs">
+          @for (dato of filasVisibles(); track dato.etiqueta) {
+            <div><dt>{{ dato.etiqueta }}</dt><dd>{{ dato.valor }}</dd></div>
+          }
+        </dl>
+        @if (filasExtra().length) {
+          <details class="lp-dialog__more">
+            <summary>Ver ficha completa ({{ filasExtra().length }} {{ filasExtra().length === 1 ? 'dato más' : 'datos más' }})</summary>
+            <dl class="lp-kv lp-dialog__specs">
+              @for (dato of filasExtra(); track dato.etiqueta) {
+                <div><dt>{{ dato.etiqueta }}</dt><dd>{{ dato.valor }}</dd></div>
+              }
+            </dl>
+          </details>
+        }
+      }
+    </div>
+
+    <!-- Pie fijo: precio y botón siempre a la vista, sin importar cuánto se desplace la ficha. -->
+    <div class="lp-dialog__footer">
+      <div class="lp-dialog__price">
+        <strong>S/ {{ precio() | number: '1.2-2' }}</strong>
+        <span>IGV incluido · S/ {{ producto.precioVenta ?? 0 | number: '1.2-2' }} sin IGV</span>
+      </div>
+      <span class="lp-dialog__stock" [class.lp-pcard__units--low]="disponibles() > 0 && disponibles() <= 5">
+        {{ disponibles() > 0 ? disponibles() + ' en tienda' : 'Agotado por ahora' }}
+      </span>
+      <div class="lp-dialog__actions">
+        @if (puedePedir() && disponibles() > 0) {
+          @if (enPedido()) {
+            <a routerLink="/carrito" class="lp-link" (click)="cerrarFicha()">{{ enPedido() }} en tu pedido <i class="pi pi-arrow-right" aria-hidden="true"></i></a>
+          }
+          <button type="button" class="lp-btn lp-btn--primary" [disabled]="enPedido() >= disponibles()" (click)="agregar()">
+            <i class="pi pi-plus" aria-hidden="true"></i> Agregar al pedido
+          </button>
+        } @else if (disponibles() === 0) {
+          <a routerLink="/home" fragment="contacto" class="lp-btn lp-btn--ghost" (click)="cerrarFicha()">Avísame cuando llegue</a>
+        }
+      </div>
+    </div>
+  </div>
+</dialog>

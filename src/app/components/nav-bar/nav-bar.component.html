@@ -1,0 +1,129 @@
+@if (esTemaCliente()) {
+<!-- Barra del tema cliente (portada, catálogo, pedido, proformas, cuenta y acceso). Estilos: lp-nav en src/landing.css. -->
+<ng-template #enlacesNav>
+  @for (enlace of enlaces(); track enlace.texto) {
+    <li>
+      @if (enlace.ruta) {
+        <a [routerLink]="enlace.ruta" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ enlace.texto }}</a>
+      } @else {
+        <a [href]="'/home#' + enlace.ancla" (click)="irASeccion($event, enlace.ancla!)">{{ enlace.texto }}</a>
+      }
+    </li>
+  }
+</ng-template>
+
+<nav class="lp-nav" aria-label="Principal">
+  <div class="lp-nav__inner">
+    <a routerLink="/home" class="lp-brand" aria-label="La Guarida de los Repuestos, inicio">
+      <span class="lp-brand__mark"><i class="pi pi-cog" aria-hidden="true"></i></span>
+      <span>La Guarida<span class="lp-brand__long"> de los Repuestos</span></span>
+    </a>
+
+    <ul class="lp-nav__links">
+      <ng-container [ngTemplateOutlet]="enlacesNav" />
+    </ul>
+
+    <div class="lp-nav__actions">
+      <!-- El carrito también se muestra a visitantes sin sesión que ya armaron un pedido. -->
+      @if (authService.obtenerRol() === 'CLIENTE' || (!authService.estaAutenticado() && cantidadCarrito > 0)) {
+        <a routerLink="/carrito" class="lp-nav__btn" routerLinkActive="is-active"
+          [attr.aria-label]="'Tu pedido, ' + cantidadCarrito + (cantidadCarrito === 1 ? ' unidad' : ' unidades') + ', S/ ' + totalCarrito.toFixed(2) + ' con IGV'">
+          <i class="pi pi-shopping-cart" aria-hidden="true"></i>
+          <span class="lp-mono lp-nav__label">S/ {{ totalCarrito.toFixed(2) }}</span>
+          @if (cantidadCarrito > 0) {
+            <span class="lp-nav__count">{{ cantidadCarrito }}</span>
+          }
+        </a>
+      }
+      @if (authService.estaAutenticado()) {
+        <a [routerLink]="rutaPanel()" class="lp-nav__user" routerLinkActive="is-active">
+          <span class="lp-nav__avatar" aria-hidden="true">{{ inicial() }}</span>
+          <span class="lp-nav__label">{{ authService.obtenerUsuario()?.nombre }}</span>
+        </a>
+        <button type="button" class="lp-nav__btn lp-nav__btn--icon" aria-label="Salir" title="Salir" (click)="logout()">
+          <i class="pi pi-sign-out" aria-hidden="true"></i>
+        </button>
+      } @else {
+        <a routerLink="/login" class="lp-nav__btn lp-nav__btn--accent">Iniciar sesión</a>
+      }
+      <button type="button" class="lp-nav__menu-btn" aria-controls="menu-cliente"
+        [attr.aria-expanded]="menuAbierto()" [attr.aria-label]="menuAbierto() ? 'Cerrar menú' : 'Abrir menú'"
+        (click)="menuAbierto.set(!menuAbierto())">
+        <i class="pi" [class.pi-bars]="!menuAbierto()" [class.pi-times]="menuAbierto()" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+
+  <ul id="menu-cliente" class="lp-nav__sheet" [hidden]="!menuAbierto()">
+    <ng-container [ngTemplateOutlet]="enlacesNav" />
+    @if (authService.estaAutenticado()) {
+      <li class="lp-nav__sheet-sep"><a [routerLink]="rutaPanel()">Mi cuenta</a></li>
+      <li><button type="button" class="lp-nav__sheet-btn" (click)="logout()"><i class="pi pi-sign-out" aria-hidden="true"></i> Salir</button></li>
+    }
+  </ul>
+</nav>
+} @else {
+<nav class="sticky top-0 z-50 border-b border-slate-900 bg-slate-950 text-white shadow-sm">
+
+  <div class="mx-auto flex h-20 max-w-7xl items-center gap-6 px-6">
+    <a
+      [routerLink]="rutaPrincipal()"
+      class="flex min-w-fit items-center gap-2">
+      <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[#111c31] text-xl text-orange-500">
+        <i class="pi pi-cog" aria-hidden="true"></i>
+      </div>
+      <span class="text-xl font-bold text-white">
+        La Guarida de los Repuestos
+      </span>
+    </a>
+    <div *ngIf="mostrarBuscador" class="hidden flex-1 md:block"><app-search-bar /></div>
+
+    <a
+      routerLink="/carrito"
+      *ngIf="authService.obtenerRol() === 'CLIENTE'"
+      class="relative ml-auto flex items-center gap-2 rounded-lg px-3 py-2 text-white transition hover:bg-slate-800">
+      <i class="pi pi-shopping-cart text-xl" aria-hidden="true"></i>
+      <div class="hidden text-right sm:block">
+        <p class="text-xs text-slate-300">
+          Carrito
+        </p>
+        <p class="font-semibold text-white">
+          S/ {{ totalCarrito.toFixed(2) }}
+        </p>
+      </div>
+      <span
+        *ngIf="cantidadCarrito > 0"
+        class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-orange-500 text-xs font-bold text-white">
+        {{ cantidadCarrito }}
+      </span>
+    </a>
+    <a
+      *ngIf="!authService.estaAutenticado()"
+      routerLink="/login"
+      class="ml-auto rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-semibold text-[#0a111f] transition hover:bg-orange-400"
+    >
+      Iniciar sesión
+    </a>
+    <div *ngIf="authService.estaAutenticado()"
+      class="ml-auto flex items-center gap-3">
+      <a [routerLink]="rutaPanel()" class="hidden text-right text-white transition hover:text-slate-300 md:block">
+        <p class="text-sm font-semibold text-white">
+          {{ authService.obtenerUsuario()?.nombre }}
+        </p>
+        <p class="text-xs text-slate-300">
+          {{ authService.obtenerRol() }}
+        </p>
+      </a>
+      <button
+        (click)="logout()"
+        pButton type="button" 
+        label="Salir" 
+        icon="pi pi-sign-out" 
+        severity="secondary" 
+        [outlined]="true"
+        class="!border-orange-500 !bg-orange-500 !text-[#0a111f] hover:!bg-orange-400">
+      </button>
+    </div>
+  </div>
+</nav>
+}

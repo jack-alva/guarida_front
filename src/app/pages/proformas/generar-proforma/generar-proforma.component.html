@@ -1,0 +1,116 @@
+<main class="lp lp-page">
+  <div class="lp-wrap">
+    <app-pasos-pedido [actual]="2" />
+
+    @if (!items().length) {
+      <div class="lp-empty">
+        <span class="lp-empty__icon"><i class="pi pi-inbox" aria-hidden="true"></i></span>
+        <h1 class="lp-h3">No hay nada que reservar.</h1>
+        <p>Tu pedido está vacío. Si acabas de reservar, tu proforma está en "Mis proformas".</p>
+        <div class="lp-empty__actions">
+          <a routerLink="/proformas" class="lp-btn lp-btn--primary">Ver mis proformas</a>
+          <a routerLink="/catalogo" class="lp-link">Ir al catálogo <i class="pi pi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    } @else {
+      <header class="lp-pagehead">
+        <div>
+          <h1 class="lp-title">Confirma tu reserva</h1>
+          <p class="lp-subtitle">Revisa tus datos y el pedido. Al confirmar apartamos las unidades y te damos un código.</p>
+        </div>
+        <a routerLink="/carrito" class="lp-link"><i class="pi pi-arrow-left" aria-hidden="true"></i> Editar pedido</a>
+      </header>
+
+      <!-- En móvil, total y confirmación siempre a mano (pulgar). -->
+      <div class="lp-cart-cta">
+        <span><strong>S/ {{ totales().total | number: '1.2-2' }}</strong><small>IGV incluido</small></span>
+        <button type="button" class="lp-btn lp-btn--primary" [disabled]="confirmando()" (click)="confirmar()">Confirmar reserva</button>
+      </div>
+
+      <div class="lp-cart">
+        <div class="lp-stack">
+          <section class="lp-panel" aria-labelledby="datos-titulo">
+            <div class="lp-panel__head">
+              <span class="lp-panel__icon"><i class="pi pi-user" aria-hidden="true"></i></span>
+              <h2 id="datos-titulo" class="lp-h3">Tus datos</h2>
+            </div>
+            <dl class="lp-kv">
+              <div><dt>Nombre</dt><dd>{{ usuario?.nombre }} {{ usuario?.apellido }}</dd></div>
+              <div><dt>Correo</dt><dd>{{ usuario?.correo }}</dd></div>
+            </dl>
+            <div class="lp-form__grid lp-panel__fields">
+              <div class="lp-field">
+                <label for="reserva-vehiculo">Tu auto <span>(opcional)</span></label>
+                <input id="reserva-vehiculo" type="text" placeholder="Toyota Corolla 2005 o placa ABC-123"
+                  [value]="vehiculo()" (input)="vehiculo.set($any($event.target).value)" aria-describedby="ayuda-vehiculo-reserva" />
+                <span id="ayuda-vehiculo-reserva" class="lp-field__help">Con esto confirmamos que cada pieza le sirve antes de que pagues.</span>
+              </div>
+              <div class="lp-field" [class.lp-field--error]="whatsappInvalido()">
+                <label for="reserva-whatsapp">WhatsApp <span>(opcional)</span></label>
+                <input id="reserva-whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="987 654 321"
+                  [value]="whatsapp()" (input)="whatsapp.set($any($event.target).value)"
+                  [attr.aria-invalid]="whatsappInvalido()" aria-describedby="ayuda-whatsapp" />
+                <span id="ayuda-whatsapp" [class]="whatsappInvalido() ? 'lp-field__error' : 'lp-field__help'">
+                  {{ whatsappInvalido() ? 'Debe ser un celular de 9 dígitos que empiece con 9.' : 'Te avisamos cuando tu pedido esté listo para recoger.' }}
+                </span>
+              </div>
+            </div>
+            <p class="lp-panel__note">En tienda te pediremos tu DNI para entregarte la reserva.</p>
+          </section>
+
+          <section class="lp-panel" aria-labelledby="recojo-titulo">
+            <div class="lp-panel__head">
+              <span class="lp-panel__icon"><i class="pi pi-map-marker" aria-hidden="true"></i></span>
+              <h2 id="recojo-titulo" class="lp-h3">Recojo en tienda</h2>
+            </div>
+            <dl class="lp-kv">
+              <!-- TODO: dirección y horario reales de la tienda -->
+              <div><dt>Tienda</dt><dd class="lp-pending">Dirección de la tienda (por completar)</dd></div>
+              <div><dt>Recoge antes del</dt><dd>{{ limiteEstimado() | date: "EEEE d 'de' MMMM, HH:mm" }}</dd></div>
+            </dl>
+            <p class="lp-panel__note">Si no llegas en {{ horasReserva }} horas, la reserva vence y las unidades vuelven al stock.</p>
+          </section>
+
+          <section class="lp-panel" aria-labelledby="pago-titulo">
+            <div class="lp-panel__head">
+              <span class="lp-panel__icon"><i class="pi pi-wallet" aria-hidden="true"></i></span>
+              <h2 id="pago-titulo" class="lp-h3">Pago al recoger</h2>
+            </div>
+            <ul class="lp-tags" aria-label="Medios de pago aceptados en tienda">
+              @for (metodo of metodosPago; track metodo) {
+                <li class="lp-tag">{{ metodo }}</li>
+              }
+            </ul>
+            <p class="lp-panel__note">Eliges cómo pagar en caja. Te entregamos boleta o factura.</p>
+          </section>
+        </div>
+
+        <aside class="lp-summary" aria-labelledby="confirmar-resumen">
+          <h2 id="confirmar-resumen" class="lp-h3">Tu pedido</h2>
+          <ul class="lp-mini-list">
+            @for (item of items(); track item.producto.idProducto) {
+              <li>
+                <span><strong>{{ item.cantidad }} ×</strong> {{ item.producto.nombre }}</span>
+                <span class="lp-mono">S/ {{ conIgv(item.subtotal) | number: '1.2-2' }}</span>
+              </li>
+            }
+          </ul>
+          <dl class="lp-totals">
+            <div class="lp-totals__total lp-totals__total--top"><dt>Total a pagar en tienda <small>IGV incluido · {{ unidades() }} {{ unidades() === 1 ? 'unidad' : 'unidades' }}</small></dt><dd>S/ {{ totales().total | number: '1.2-2' }}</dd></div>
+            <div class="lp-totals__part"><dt>Valor sin IGV</dt><dd>S/ {{ totales().subtotal | number: '1.2-2' }}</dd></div>
+            <div class="lp-totals__part"><dt>IGV ({{ igvPorcentaje }} %)</dt><dd>S/ {{ totales().igv | number: '1.2-2' }}</dd></div>
+          </dl>
+
+          @if (error()) {
+            <p class="lp-alert" role="alert"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i> {{ error() }}</p>
+          }
+
+          <button type="button" class="lp-btn lp-btn--primary lp-btn--block" [disabled]="confirmando()" (click)="confirmar()">
+            @if (confirmando()) { <span class="lp-spin" aria-hidden="true"></span> Reservando } @else { Confirmar reserva <i class="pi pi-check" aria-hidden="true"></i> }
+          </button>
+          <p class="lp-summary__note">La proforma no es una compra en línea. No se cobra nada en la web.</p>
+        </aside>
+      </div>
+    }
+  </div>
+</main>

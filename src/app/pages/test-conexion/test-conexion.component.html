@@ -1,0 +1,60 @@
+```html
+<main class="flex min-h-screen items-center justify-center bg-gray-50 p-6">
+
+  <section class="w-full max-w-xl rounded-2xl bg-white p-8 shadow-sm">
+
+    <h1 class="text-2xl font-bold">
+      Prueba de conexión
+    </h1>
+
+    <p class="mt-2 text-gray-600">
+      Comprueba el recorrido desde Angular hasta Spring Boot y MySQL.
+    </p>
+
+    <button
+      pButton
+      type="button"
+      class="mt-6"
+      label="Comprobar conexión"
+      icon="pi pi-refresh"
+      [loading]="cargando"
+      [disabled]="cargando"
+      (click)="comprobar()">
+    </button>
+
+    <div
+      *ngIf="respuesta"
+      class="mt-6 rounded-lg bg-green-50 p-4 text-green-800">
+
+      <p>
+        <b>API:</b>
+        {{ respuesta.api }}
+      </p>
+
+      <p>
+        <b>Base de datos:</b>
+        {{ respuesta.baseDatos }}
+      </p>
+
+      <p>
+        {{ respuesta.mensaje }}
+      </p>
+
+      <p class="mt-2 text-sm">
+        {{ respuesta.fechaHora | date:'medium' }}
+      </p>
+
+    </div>
+
+    <p
+      *ngIf="error"
+      class="mt-6 rounded-lg bg-red-50 p-4 text-red-700">
+
+      {{ error }}
+
+    </p>
+
+  </section>
+
+</main>
+```

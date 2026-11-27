@@ -1,0 +1,170 @@
+<main class="lp lp-page">
+  <div class="lp-wrap">
+    <header class="lp-pagehead">
+      <div>
+        <h1 class="lp-title">Catálogo de repuestos</h1>
+        <p class="lp-subtitle">Busca, compara y arma tu pedido. Lo reservas en línea y pagas al recogerlo en tienda.</p>
+      </div>
+    </header>
+
+    <form class="lp-search lp-search--page" role="search" (submit)="$event.preventDefault(); fijarBusquedaEnUrl()">
+      <i class="pi pi-search" aria-hidden="true"></i>
+      <label for="catalogo-busqueda" class="lp-sr-only">Buscar en el catálogo</label>
+      <input id="catalogo-busqueda" type="search" autocomplete="off" placeholder="Repuesto, N.° de parte, código OE o auto"
+        [value]="busqueda()" (input)="busqueda.set($any($event.target).value)" (change)="fijarBusquedaEnUrl()" />
+      @if (busqueda()) {
+        <button type="button" class="lp-search__clear" aria-label="Borrar búsqueda" (click)="borrarBusqueda()">
+          <i class="pi pi-times" aria-hidden="true"></i>
+        </button>
+      }
+    </form>
+
+    <app-mi-auto />
+    @if (miAuto.auto() && paraMiAuto(); as ids) {
+      <div class="lp-auto-scope" role="status">
+        <span>
+          @if (soloMiAuto()) {
+            Mostrando <strong>{{ ids.size }} {{ ids.size === 1 ? 'repuesto' : 'repuestos' }}</strong> que le sirven a tu auto.
+          } @else {
+            Mostrando todo el catálogo. {{ ids.size }} le sirven a tu auto.
+          }
+        </span>
+        <button type="button" class="lp-link" (click)="soloMiAuto.set(!soloMiAuto())">
+          {{ soloMiAuto() ? 'Ver todo el catálogo' : 'Ver solo lo de mi auto' }}
+        </button>
+      </div>
+    }
+
+    <div class="lp-catalog">
+      @if (filtrosAbiertos()) {
+        <div class="lp-sheet-backdrop" aria-hidden="true" (click)="filtrosAbiertos.set(false)"></div>
+      }
+      <aside id="filtros" class="lp-filters" [class.is-open]="filtrosAbiertos()" aria-label="Filtros">
+        <div class="lp-filters__sheet-head">
+          <h2 class="lp-h3">Filtros</h2>
+          <button type="button" class="lp-icon-btn" aria-label="Cerrar filtros" (click)="filtrosAbiertos.set(false)">
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="lp-filters__group">
+          <h2 class="lp-filters__title">Categoría</h2>
+          <div class="lp-chips">
+            @for (opcion of categorias(); track opcion.nombre) {
+              <button type="button" class="lp-chip lp-chip--btn" [attr.aria-pressed]="categoria() === opcion.nombre"
+                (click)="alternar(categoria, opcion.nombre)">
+                {{ opcion.nombre }} <span class="lp-chip__count">{{ opcion.cantidad }}</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="lp-filters__group">
+          <h2 class="lp-filters__title">Marca</h2>
+          <div class="lp-chips">
+            @for (opcion of marcas(); track opcion.nombre) {
+              <button type="button" class="lp-chip lp-chip--btn" [attr.aria-pressed]="marca() === opcion.nombre"
+                (click)="alternar(marca, opcion.nombre)">
+                {{ opcion.nombre }} <span class="lp-chip__count">{{ opcion.cantidad }}</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="lp-filters__group">
+          <label class="lp-switch">
+            <input type="checkbox" [checked]="soloStock()" (change)="soloStock.set($any($event.target).checked)" />
+            <span class="lp-switch__track" aria-hidden="true"></span>
+            Solo con stock
+          </label>
+        </div>
+
+        @if (filtrosActivos() > 0) {
+          <button type="button" class="lp-link lp-link--muted" (click)="limpiarFiltros()">
+            <i class="pi pi-filter-slash" aria-hidden="true"></i> Quitar filtros
+          </button>
+        }
+
+        <div class="lp-filters__sheet-foot">
+          <button type="button" class="lp-btn lp-btn--primary lp-btn--block" (click)="filtrosAbiertos.set(false)">
+            Ver {{ filtrados().length }} {{ filtrados().length === 1 ? 'repuesto' : 'repuestos' }}
+          </button>
+        </div>
+      </aside>
+
+      <section aria-labelledby="catalogo-resultados">
+        <div class="lp-toolbar">
+          <p id="catalogo-resultados" class="lp-toolbar__count" aria-live="polite">
+            @if (estado() === 'listo') {
+              <strong>{{ filtrados().length }}</strong> {{ filtrados().length === 1 ? 'repuesto' : 'repuestos' }}
+              @if (busqueda().trim()) { para “{{ busqueda().trim() }}” }
+            } @else {
+              Cargando catálogo...
+            }
+          </p>
+          <div class="lp-toolbar__actions">
+            <button type="button" class="lp-btn lp-btn--ghost lp-btn--sm lp-filters-toggle" aria-controls="filtros"
+              [attr.aria-expanded]="filtrosAbiertos()" (click)="filtrosAbiertos.set(!filtrosAbiertos())">
+              <i class="pi pi-sliders-h" aria-hidden="true"></i> Filtros
+              @if (filtrosActivos()) { <span class="lp-chip__count">{{ filtrosActivos() }}</span> }
+            </button>
+            <label class="lp-select-wrap">
+              <span class="lp-sr-only">Ordenar por</span>
+              <select class="lp-select" [value]="orden()" (change)="orden.set($any($event.target).value)">
+                @for (opcion of ordenes; track opcion.valor) {
+                  <option [value]="opcion.valor">{{ opcion.texto }}</option>
+                }
+              </select>
+              <i class="pi pi-chevron-down" aria-hidden="true"></i>
+            </label>
+          </div>
+        </div>
+
+        @switch (estado()) {
+          @case ('cargando') {
+            <div class="lp-grid" aria-hidden="true">
+              @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+                <div class="lp-pcard">
+                  <div class="lp-skel" style="aspect-ratio: 4 / 3"></div>
+                  <div class="lp-pcard__body">
+                    <div class="lp-skel" style="height: 12px; width: 40%"></div>
+                    <div class="lp-skel" style="height: 18px; width: 85%; margin-top: 14px"></div>
+                    <div class="lp-skel" style="height: 20px; width: 50%; margin-top: 32px"></div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+          @case ('error') {
+            <div class="lp-state" role="alert">
+              <div>
+                <strong>No pudimos cargar el catálogo.</strong>
+                Revisa tu conexión o inténtalo de nuevo en unos segundos.
+              </div>
+              <button type="button" class="lp-btn lp-btn--ghost" (click)="cargar()">Reintentar</button>
+            </div>
+          }
+          @default {
+            @if (filtrados().length) {
+              <div class="lp-grid">
+                @for (producto of filtrados(); track producto.idProducto) {
+                  <app-product-card [producto]="producto" />
+                }
+              </div>
+            } @else {
+              <div class="lp-empty">
+                <span class="lp-empty__icon"><i class="pi pi-search" aria-hidden="true"></i></span>
+                <h2 class="lp-h3">No encontramos repuestos con esos criterios.</h2>
+                <p>Prueba con otra palabra o quita filtros. Si no está en la web, te lo buscamos.</p>
+                <div class="lp-empty__actions">
+                  <button type="button" class="lp-btn lp-btn--ghost" (click)="limpiarTodo()">Ver todo el catálogo</button>
+                  <a routerLink="/home" fragment="contacto" class="lp-link">Pídelo por mensaje <i class="pi pi-arrow-right" aria-hidden="true"></i></a>
+                </div>
+              </div>
+            }
+          }
+        }
+      </section>
+    </div>
+  </div>
+  <app-order-bar />
+</main>

@@ -1,0 +1,86 @@
+<article class="lp-doc" aria-label="Proforma {{ proforma.codigo }}">
+  <header class="lp-doc__head">
+    <div class="lp-brand">
+      <span class="lp-brand__mark"><i class="pi pi-cog" aria-hidden="true"></i></span>
+      <span>
+        La Guarida de los Repuestos
+        <small class="lp-doc__legal">E.I.R.L.</small>
+      </span>
+    </div>
+    <div class="lp-doc__code">
+      <span>Proforma</span>
+      <strong>{{ proforma.codigo }}</strong>
+    </div>
+  </header>
+
+  <dl class="lp-doc__meta">
+    <div>
+      <dt>Cliente</dt>
+      <dd>{{ proforma.usuario?.nombre }} {{ proforma.usuario?.apellido }}</dd>
+      <dd class="lp-doc__sub">{{ proforma.usuario?.correo }}</dd>
+      @if (proforma.whatsapp) { <dd class="lp-doc__sub">WhatsApp {{ proforma.whatsapp }}</dd> }
+    </div>
+    <div>
+      <dt>Emitida</dt>
+      <dd>{{ proforma.fechaEmision | date: "dd/MM/yyyy, HH:mm" }}</dd>
+    </div>
+    <div>
+      <dt>Reserva válida hasta</dt>
+      <dd>{{ proforma.fechaVencimientoReserva | date: "dd/MM/yyyy, HH:mm" }}</dd>
+    </div>
+    <div>
+      <dt>Estado</dt>
+      <dd><app-estado-badge [estado]="proforma.estadoProforma?.nombre" /></dd>
+    </div>
+    @if (proforma.vehiculoCliente) {
+      <div class="lp-doc__meta-wide">
+        <dt>Auto del cliente</dt>
+        <dd><i class="pi pi-car" aria-hidden="true"></i> {{ proforma.vehiculoCliente }}</dd>
+      </div>
+    }
+  </dl>
+
+  <div class="lp-table-wrap">
+    <table class="lp-table">
+      <caption class="lp-sr-only">Repuestos de la proforma {{ proforma.codigo }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Repuesto</th>
+          <th scope="col" class="is-num">Cant.</th>
+          <th scope="col" class="is-num">Precio unit. sin IGV</th>
+          <th scope="col" class="is-num">Subtotal sin IGV</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (detalle of proforma.detalles ?? []; track $index) {
+          <tr>
+            <td>
+              <span class="lp-table__name">{{ detalle.producto?.nombre }}</span>
+              <span class="lp-table__sub">
+                {{ detalle.producto?.codigo }} · {{ detalle.producto?.marcaRepuesto?.nombre }}@if (numeroParte(detalle.producto); as numero) { · N.° {{ numero }} }
+              </span>
+            </td>
+            <td class="is-num" data-label="Cant.">{{ detalle.cantidad }}</td>
+            <td class="is-num" data-label="Precio unit. sin IGV">S/ {{ detalle.precioUnitario | number: '1.2-2' }}</td>
+            <td class="is-num" data-label="Subtotal sin IGV">S/ {{ detalle.subtotal ?? 0 | number: '1.2-2' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="lp-doc__foot">
+    <p class="lp-doc__note">
+      <i class="pi pi-info-circle" aria-hidden="true"></i>
+      <span>
+        Presenta el código <strong>{{ proforma.codigo }}</strong> en el mostrador. Pagas al recoger: {{ metodosPago }}.
+        Esta proforma no es un comprobante de pago.
+      </span>
+    </p>
+    <dl class="lp-totals">
+      <div><dt>Valor sin IGV ({{ unidades }} {{ unidades === 1 ? 'unidad' : 'unidades' }})</dt><dd>S/ {{ totales.subtotal | number: '1.2-2' }}</dd></div>
+      <div><dt>IGV ({{ igvPorcentaje }} %)</dt><dd>S/ {{ totales.igv | number: '1.2-2' }}</dd></div>
+      <div class="lp-totals__total"><dt>Total a pagar en tienda</dt><dd>S/ {{ totales.total | number: '1.2-2' }}</dd></div>
+    </dl>
+  </div>
+</article>

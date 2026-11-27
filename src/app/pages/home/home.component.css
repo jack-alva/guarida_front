@@ -1,0 +1,4 @@
+/* Los estilos de la portada viven en src/landing.css (superan el límite de 8 kB por componente). */
+:host {
+  display: block;
+}

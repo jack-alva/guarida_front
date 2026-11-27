@@ -1,0 +1,435 @@
+<main class="dashboard-admin min-h-screen bg-[#0a111f] text-white"><div class="mx-auto flex max-w-7xl gap-6 px-4 py-8 lg:px-6">
+  <aside class="w-64 shrink-0 rounded-2xl bg-[#111c31] p-4 shadow-sm">
+    <p class="px-3 text-xs font-bold uppercase tracking-wider text-orange-500">Administrador</p>
+    <h1 class="px-3 py-3 text-xl font-bold text-white">La Guarida</h1>
+    <nav class="space-y-1">
+      <button 
+        *ngFor="let item of 
+        [{id:'proformas',label:'Gestión de proformas',icon:'pi-file'},
+        {id:'productos',label:'Gestión de productos',icon:'pi-box'},
+        {id:'categorias',label:'Categorías',icon:'pi-tags'},
+        {id:'proveedores',label:'Proveedores',icon:'pi-truck'},
+        {id:'usuarios',label:'Usuarios',icon:'pi-users'},
+        {id:'ordenes-compra',label:'Órdenes de compra',icon:'pi-shopping-cart'},
+        {id:'estadisticas',label:'Estadísticas',icon:'pi-chart-bar'}]" 
+        (click)="seccion = $any(item.id)" 
+        class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium" 
+        [class]="seccion === item.id ? 'bg-orange-500 text-white' : 'text-white hover:bg-[#16233d]'">
+        <i class="pi" [class]="item.icon"></i>
+        {{ item.label }}
+      </button>
+    </nav>
+  </aside>
+  <section class="min-w-0 flex-1">
+    <div class="mb-6">
+      <p class="text-sm font-semibold uppercase tracking-wide text-orange-500">Panel administrativo</p>
+      <h2 class="mt-1 text-3xl font-bold text-slate-100">
+        {{ seccion === 'proformas' ? 'Proformas' 
+        : seccion === 'productos' ? 'Productos' 
+        : seccion === 'categorias' ? 'Categorías' 
+        : seccion === 'proveedores' ? 'Proveedores' 
+        : seccion === 'usuarios' ? 'Gestión de usuarios'
+        : seccion === 'ordenes-compra' ? 'Órdenes de compra'
+        : 'Estadísticas' }}
+      </h2>
+    </div>
+    <p *ngIf="error" class="mb-4 rounded-lg bg-red-50 p-4 text-red-700">{{error}}</p>
+    <ng-container *ngIf="seccion === 'proformas'">
+      <div class="overflow-visible rounded-xl bg-[#111c31] shadow-sm">
+        <app-crud-table [value]="proformas" dataKey="idProforma" emptyMessage="No hay proformas registradas.">
+          <ng-template #header>
+            <tr class="bg-[#16233d] text-left text-sm text-white">
+              <th class="px-4 py-4">Código</th><th class="px-4 py-4">Fecha</th>
+              <th class="px-4 py-4">Total</th><th class="px-4 py-4">Estado</th><th class="px-4 py-4">Pago</th>
+            </tr
+          ></ng-template>
+          <ng-template #body let-p>
+            <tr class="border-b border-white/30">
+              <td class="px-4 py-4 font-semibold text-orange-400">{{p.codigo}}</td>
+              <td class="px-4 py-4">{{p.fechaEmision | date:'dd/MM/yyyy HH:mm'}}</td>
+              <td class="px-4 py-4">S/ {{(p.total || 0).toFixed(2)}}</td>
+              <td class="px-4 py-4">
+                <p-select 
+                  [ngModel]="p.estadoProforma?.nombre" 
+                  [options]="estados" 
+                  (ngModelChange)="actualizarEstado(p, $event)" 
+                  appendTo="body"
+                  styleClass="w-full">
+                </p-select>
+              </td>
+              <td class="px-4 py-4">
+                <span *ngIf="p.estadoProforma?.nombre === 'ENTREGADO'" class="font-medium text-green-700">Registrado</span>
+                <button *ngIf="p.estadoProforma?.nombre !== 'ENTREGADO'" 
+                  pButton type="button" 
+                  label="Registrar" 
+                  icon="pi pi-wallet" 
+                  [text]="true" 
+                  (click)="registrarPago(p)">
+                </button>
+              </td>
+            </tr>
+          </ng-template>
+        </app-crud-table>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="seccion === 'productos'">
+      <button 
+        pButton type="button" 
+        label="Nuevo producto" 
+        icon="pi pi-plus" 
+        class="mb-4" (click)="abrirProducto()">
+      </button>
+      <div class="overflow-hidden rounded-xl bg-[#111c31] shadow-sm">
+        <app-crud-table [value]="productos" dataKey="idProducto">
+          <ng-template #header>
+            <tr class="bg-[#16233d] text-left text-sm text-white">
+              <th class="px-4 py-4">Código</th>
+              <th class="px-4 py-4">Producto</th>
+              <th class="px-4 py-4">Categoría</th>
+              <th class="px-4 py-4">Marca</th>
+              <th class="px-4 py-4">Descripción</th>
+              <th class="px-4 py-4">Stock actual</th>
+              <th class="px-4 py-4">Stock reservado</th>
+              <th class="px-4 py-4">Opciones</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-p>
+            <tr class="border-b border-white/30">
+              <td class="px-4 py-4">{{p.codigo}}</td>
+              <td class="px-4 py-4 font-semibold">{{p.nombre}}</td>
+              <td class="px-4 py-4">{{p.categoria?.nombre}}</td>
+              <td class="px-4 py-4">{{p.marcaRepuesto?.nombre}}</td>
+              <td class="px-4 py-4">{{p.descripcion || '—'}}</td>
+              <td class="px-4 py-4">{{p.stockActual}}</td>
+              <td class="px-4 py-4">{{p.stockReservado ?? 0}}</td>
+              <td class="px-4 py-4">
+                <button 
+                  pButton type="button" 
+                  icon="pi pi-pencil" 
+                  [text]="true" aria-label="Editar" 
+                  (click)="abrirProducto(p)">
+                </button>
+                <button 
+                  pButton type="button" 
+                  icon="pi pi-trash" 
+                  severity="danger" 
+                  [text]="true" aria-label="Eliminar" 
+                  (click)="eliminarProducto(p.idProducto)">
+                </button>
+              </td>
+            </tr>
+          </ng-template>
+        </app-crud-table>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="seccion === 'ordenes-compra'">
+      <button pButton type="button" label="Nueva orden de compra" icon="pi pi-plus" class="mb-4" (click)="abrirOrden()"></button>
+      <div class="overflow-hidden rounded-xl bg-[#111c31] shadow-sm"><app-crud-table [value]="ordenes" dataKey="idOrdenCompra" emptyMessage="No hay órdenes de compra registradas."><ng-template #header><tr class="bg-[#16233d] text-left"><th class="p-4">Código</th><th class="p-4">Proveedor</th><th class="p-4">Comprador</th><th class="p-4">Estado</th><th class="p-4">Fecha</th><th class="p-4">Total</th><th class="p-4">Detalle</th></tr></ng-template><ng-template #body let-o><tr class="border-b"><td class="p-4">{{o.codigoOrden}}</td><td class="p-4">{{o.proveedor?.nombre}}</td><td class="p-4">{{nombreCompradorOrden(o)}}</td><td class="p-4">{{o.estadoOrdenCompra?.nombre}}</td><td class="p-4">{{o.fechaEmision | date:'dd/MM/yyyy'}}</td><td class="p-4">S/ {{o.totalCompra | number:'1.2-2'}}</td><td class="p-4"><span *ngFor="let d of detallesDeOrden(o.idOrdenCompra)">{{d.producto?.nombre}} ({{d.cantidad}}) · </span></td></tr></ng-template></app-crud-table></div>
+    </ng-container>
+    <ng-container *ngIf="seccion === 'categorias'">
+      <button 
+        pButton type="button" 
+        label="Nueva categoría" 
+        icon="pi pi-plus" 
+        class="mb-4" 
+        (click)="categoria={idCategoria:0,nombre:''};dialogo='categoria'">
+      </button>
+      <div class="overflow-hidden rounded-xl bg-[#111c31] shadow-sm">
+        <app-crud-table [value]="categorias" dataKey="idCategoria">
+          <ng-template #header>
+            <tr class="bg-[#16233d] text-left text-sm text-white">
+              <th class="px-4 py-4">Nombre</th>
+              <th class="px-4 py-4">Descripción</th>
+              <th class="px-4 py-4">Opciones</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-c>
+            <tr class="border-b border-white/30">
+              <td class="px-4 py-4 font-medium">{{c.nombre}}</td>
+              <td class="px-4 py-4">{{c.descripcion || '—'}}</td>
+              <td class="px-4 py-4">
+                <button 
+                  pButton type="button" 
+                  icon="pi pi-pencil" 
+                  [text]="true" aria-label="Editar" 
+                  (click)="editarCategoria(c)">
+                </button>
+                <button 
+                  pButton type="button" 
+                  icon="pi pi-trash" 
+                  severity="danger" 
+                  [text]="true" aria-label="Eliminar" 
+                  (click)="eliminarCategoria(c.idCategoria)">
+                </button>
+              </td>
+            </tr>
+          </ng-template>
+        </app-crud-table>
+      </div>
+      <section class="mt-8 grid gap-6 lg:grid-cols-2">
+        <article class="rounded-xl bg-[#111c31] p-5 shadow-sm"><h3 class="mb-3 text-lg font-semibold">Marcas de repuestos</h3><form class="mb-4 flex gap-2" (ngSubmit)="guardarMarcaRepuesto()"><input pInputText name="marcaRepuestoNueva" [(ngModel)]="marcaRepuestoNueva" placeholder="Nombre de marca" class="flex-1" required /><button pButton type="submit" label="Agregar"></button></form><ul class="grid gap-2 md:grid-cols-2"><li *ngFor="let marca of marcasRepuesto" class="rounded bg-[#0a111f] p-3">{{marca.nombre}}</li></ul></article>
+        <article class="rounded-xl bg-[#111c31] p-5 shadow-sm"><h3 class="mb-3 text-lg font-semibold">Marcas de vehículos</h3><form class="mb-4 flex gap-2" (ngSubmit)="guardarMarcaVehiculo()"><input pInputText name="marcaVehiculoNueva" [(ngModel)]="marcasVehiculoNueva.nombre" placeholder="Nombre de marca" class="flex-1" required /><button pButton type="submit" label="Agregar"></button></form><ul class="space-y-2"><li *ngFor="let marca of marcasVehiculo" class="border-b py-2">{{marca.nombre}}</li></ul></article>
+        <article class="rounded-xl bg-[#111c31] p-5 shadow-sm"><h3 class="mb-3 text-lg font-semibold">Modelos de vehículos</h3><form class="grid gap-3" (ngSubmit)="guardarModeloVehiculo()"><p-select name="marcaModelo" [(ngModel)]="marcaVehiculoId" [options]="marcasVehiculo" optionLabel="nombre" optionValue="idMarcaVehiculo" placeholder="Marca del vehículo" styleClass="w-full"></p-select><input pInputText name="modeloVehiculoNuevo" [(ngModel)]="modeloNuevo.nombreModelo" placeholder="Nombre del modelo" required /><button pButton type="submit" label="Agregar modelo"></button></form><ul class="mt-4 space-y-2"><li *ngFor="let modelo of modelosVehiculo" class="border-b py-2">{{modelo.marcaVehiculo?.nombre}} {{modelo.nombreModelo}}</li></ul></article>
+        <article class="rounded-xl bg-[#111c31] p-5 shadow-sm lg:col-span-2"><h3 class="mb-3 text-lg font-semibold">Compatibilidad de productos</h3><form class="grid gap-3 md:grid-cols-3" (ngSubmit)="guardarCompatibilidad()"><p-select name="compatProducto" [(ngModel)]="compatibilidadProductoId" [options]="productos" optionLabel="nombre" optionValue="idProducto" placeholder="Producto" styleClass="w-full"></p-select><p-select name="compatModelo" [(ngModel)]="compatibilidadModeloId" [options]="modelosVehiculo" optionLabel="nombreModelo" optionValue="idModeloVehiculo" placeholder="Modelo de vehículo" styleClass="w-full"></p-select><button pButton type="submit" label="Vincular"></button></form><ul class="mt-4 grid gap-2 md:grid-cols-2"><li *ngFor="let relacion of compatibilidades" class="rounded bg-[#0a111f] p-3">{{relacion.producto?.nombre}} — {{relacion.modeloVehiculo?.marcaVehiculo?.nombre}} {{relacion.modeloVehiculo?.nombreModelo}}</li></ul></article>
+      </section>
+    </ng-container>
+    <ng-container *ngIf="seccion === 'proveedores'">
+      <button 
+        pButton type="button" 
+        label="Nuevo proveedor" 
+        icon="pi pi-plus" class="mb-4" 
+        (click)="proveedor={idProveedor:0,nombre:'',ruc:'',telefono:'',correo:''};dialogo='proveedor'">
+      </button>
+      <div class="overflow-hidden rounded-xl bg-[#111c31] shadow-sm">
+        <app-crud-table [value]="proveedores" dataKey="idProveedor">
+          <ng-template #header>
+            <tr class="bg-[#16233d] text-left text-sm text-white">
+              <th class="px-4 py-4">Proveedor</th>
+              <th class="px-4 py-4">RUC</th>
+              <th class="px-4 py-4">Teléfono</th>
+              <th class="px-4 py-4">Correo</th>
+              <th class="px-4 py-4">Dirección</th>
+              <th class="px-4 py-4">Opciones</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-v>
+            <tr class="border-b border-white/30">
+              <td class="px-4 py-4 font-medium">{{v.nombre}}</td>
+              <td class="px-4 py-4">{{v.ruc}}</td>
+              <td class="px-4 py-4">{{v.telefono}}</td>
+              <td class="px-4 py-4">{{v.correo}}</td>
+              <td class="px-4 py-4">{{v.direccion || '—'}}</td>
+              <td class="px-4 py-4">
+                <button 
+                  pButton type="button" 
+                  icon="pi pi-pencil" 
+                  [text]="true" aria-label="Editar" 
+                  (click)="editarProveedor(v)">
+                </button>
+                <button 
+                  pButton type="button" 
+                  icon="pi pi-trash" 
+                  severity="danger" 
+                  [text]="true" aria-label="Eliminar" 
+                  (click)="eliminarProveedor(v.idProveedor)">
+                </button>
+              </td>
+            </tr>
+          </ng-template>
+        </app-crud-table>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="seccion === 'usuarios'">
+      <p *ngIf="errorUsuarios" class="mb-4 rounded-lg bg-red-50 p-4 text-red-700">{{errorUsuarios}}</p>
+      <button pButton type="button" label="Crear cuenta" icon="pi pi-user-plus" class="mb-4" (click)="mostrarFormularioUsuario = true"></button>
+      <div class="overflow-hidden rounded-xl bg-[#111c31] shadow-sm">
+        <app-crud-table [value]="usuarios" dataKey="idUsuario" emptyMessage="No hay usuarios registrados.">
+          <ng-template #header>
+            <tr>
+              <th>Usuario</th>
+              <th>DNI</th>
+              <th>Teléfono</th>
+              <th>Rol</th>
+              <th>Fecha de registro</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-u>
+            <tr>
+              <td>{{u.nombre}} {{u.apellido}}<br>
+                <span class="text-xs text-white">{{u.correo}}</span>
+              </td>
+              <td>{{u.dni}}</td>
+              <td>{{u.telefono}}</td>
+              <td>{{u.rolNombre || u.rol?.nombre}}</td>
+              <td>{{u.fechaRegistro | date:'dd/MM/yyyy'}}</td>
+            </tr>
+          </ng-template>
+        </app-crud-table>
+      </div>
+      <section class="mt-8 rounded-xl bg-[#111c31] p-5 shadow-sm"><h3 class="mb-4 text-lg font-semibold">Usuarios con acceso de personal</h3><p class="mb-3 text-sm text-white">Aquí se identifican las cuentas de trabajadores y administradores. La ficha de empleado se administra desde el backend y se vincula a la cuenta de usuario.</p><div class="grid gap-3 md:grid-cols-2"><article *ngFor="let u of usuarios" [hidden]="u.rolNombre !== 'TRABAJADOR' && u.rolNombre !== 'ADMINISTRADOR'" class="rounded-lg border border-white/30 p-4"><p class="font-semibold">{{u.nombre}} {{u.apellido}}</p><p class="text-sm text-white">{{u.correo}}</p><p class="text-sm">{{u.rolNombre}}</p></article></div></section>
+    </ng-container>
+    <ng-container *ngIf="seccion === 'estadisticas'">
+      <div class="grid gap-4 md:grid-cols-3">
+        <article class="rounded-xl bg-[#111c31] p-6 shadow-sm">
+          <p class="text-sm text-white">Productos</p>
+          <p class="mt-2 text-3xl font-bold text-orange-500">{{productos.length}}</p>
+        </article>
+        <article class="rounded-xl bg-[#111c31] p-6 shadow-sm">
+          <p class="text-sm text-white">Stock bajo</p>
+          <p class="mt-2 text-3xl font-bold text-orange-500">{{stockBajo}}</p>
+        </article>
+        <article class="rounded-xl bg-[#111c31] p-6 shadow-sm">
+          <p class="text-sm text-white">Proformas</p>
+          <p class="mt-2 text-3xl font-bold text-orange-500">{{proformas.length}}</p>
+        </article>
+      </div>
+    </ng-container>
+  </section>
+</div>
+<p-dialog 
+  [visible]="dialogo === 'producto'" header="Producto" 
+  [modal]="true" 
+  [style]="{width:'40rem'}" 
+  (visibleChange)="dialogo = $event ? 'producto' : null">
+  <div class="grid gap-4 sm:grid-cols-2"><div>
+    <label class="mb-1 block text-sm">Código</label>
+    <input pInputText [ngModel]="producto.codigo" readonly class="w-full bg-[#16233d]" />
+  </div>
+  <div>
+    <label class="mb-1 block text-sm">Nombre</label>
+    <input pInputText [(ngModel)]="producto.nombre" class="w-full" />
+  </div>
+  <div>
+    <label class="mb-1 block text-sm">Categoría</label>
+    <p-select 
+      [(ngModel)]="categoriaSeleccionadaId" 
+      [options]="categorias" 
+      optionLabel="nombre" 
+      optionValue="idCategoria" 
+      styleClass="w-full">
+    </p-select>
+  </div>
+  <div>
+    <label class="mb-1 block text-sm">Proveedor</label>
+    <p-select
+      [(ngModel)]="proveedorSeleccionadoId" 
+      [options]="proveedores" 
+      optionLabel="nombre" 
+      optionValue="idProveedor" 
+      styleClass="w-full">
+    </p-select>
+  </div>
+  <div>
+    <label class="mb-1 block text-sm">Marca</label>
+    <p-select [(ngModel)]="marcaSeleccionadaId" [options]="marcasRepuesto" optionLabel="nombre" optionValue="idMarcaRepuesto" styleClass="w-full"></p-select>
+  </div>
+  <div>
+    <label class="mb-1 block text-sm">Descripción</label>
+    <textarea [(ngModel)]="producto.descripcion" rows="3" class="w-full resize-y rounded-lg border border-white/40 p-2"></textarea>
+  </div>
+  <div>
+    <label class="mb-1 block text-sm">Imagen (URL)</label>
+    <input pInputText [(ngModel)]="producto.imagenUrl" class="w-full" />
+  </div>
+  <div>
+    <label class="mb-1 block text-sm">Precio</label>
+    <p-inputNumber 
+      [(ngModel)]="producto.precioVenta" 
+      mode="currency" 
+      currency="PEN" 
+      locale="es-PE" 
+      styleClass="w-full">
+    </p-inputNumber>
+  </div>
+  <div>
+    <label class="mb-1 block text-sm">Stock</label>
+    <p-inputNumber 
+      [(ngModel)]="producto.stockActual" 
+      [min]="0" styleClass="w-full">
+    </p-inputNumber>
+  </div>
+</div>
+<div class="mt-6 flex justify-end">
+  <button 
+    pButton type="button" 
+    label="Guardar" 
+    icon="pi pi-check" 
+    (click)="guardarProducto()">
+  </button>
+</div>
+</p-dialog>
+<p-dialog [(visible)]="mostrarFormularioOrden" header="Nueva orden de compra" [modal]="true" [style]="{width:'48rem'}">
+  <form class="grid gap-4" (ngSubmit)="guardarOrden()">
+    <div class="grid gap-3 sm:grid-cols-3">
+      <label class="grid gap-1 text-sm">Proveedor<p-select name="ordenProveedor" [(ngModel)]="proveedorOrdenId" [options]="proveedores" optionLabel="nombre" optionValue="idProveedor" placeholder="Seleccionar proveedor" styleClass="w-full"></p-select></label>
+      <label class="grid gap-1 text-sm">Empleado comprador<p-select name="ordenEmpleado" [(ngModel)]="empleadoOrdenId" [options]="empleados" optionValue="idEmpleado" placeholder="Seleccionar empleado" styleClass="w-full"><ng-template #item let-empleado>{{nombreEmpleado(empleado)}}</ng-template><ng-template #selectedItem let-empleado>{{nombreEmpleado(empleado)}}</ng-template></p-select></label>
+      <label class="grid gap-1 text-sm">Estado<p-select name="ordenEstado" [(ngModel)]="estadoOrdenId" [options]="estadosOrden" optionLabel="nombre" optionValue="idEstadoOrden" placeholder="Seleccionar estado" styleClass="w-full"></p-select></label>
+    </div>
+    <div class="rounded-lg border border-white/30 p-4"><div class="mb-3 flex items-center justify-between"><h3 class="font-semibold">Productos de la orden</h3><button pButton type="button" label="Añadir producto" icon="pi pi-plus" [text]="true" (click)="agregarLineaOrden()"></button></div>
+      <div *ngFor="let linea of lineasOrden; let i = index" class="mb-3 grid items-end gap-2 sm:grid-cols-[2fr_1fr_1fr_auto]"><label class="grid gap-1 text-sm">Producto<p-select [name]="'productoOrden' + i" [(ngModel)]="linea.productoId" [options]="productos" optionLabel="nombre" optionValue="idProducto" placeholder="Seleccionar producto" styleClass="w-full"></p-select></label><label class="grid gap-1 text-sm">Cantidad<p-inputNumber [name]="'cantidadOrden' + i" [(ngModel)]="linea.cantidad" [min]="1" styleClass="w-full"></p-inputNumber></label><label class="grid gap-1 text-sm">Costo unitario<p-inputNumber [name]="'costoOrden' + i" [(ngModel)]="linea.costoUnitario" [min]="0.01" mode="currency" currency="PEN" styleClass="w-full"></p-inputNumber></label><button pButton type="button" icon="pi pi-trash" severity="danger" [text]="true" aria-label="Quitar producto" (click)="lineasOrden.splice(i, 1)"></button></div>
+    </div>
+    <div class="flex justify-end gap-2"><button pButton type="button" label="Cancelar" severity="secondary" [text]="true" (click)="mostrarFormularioOrden = false"></button><button pButton type="submit" label="Registrar orden" icon="pi pi-check"></button></div>
+  </form>
+</p-dialog>
+<p-dialog [(visible)]="mostrarFormularioPago" header="Registrar pago presencial" [modal]="true" [style]="{width:'34rem'}">
+  <form class="grid gap-4" (ngSubmit)="guardarPago()">
+    <p class="rounded-lg bg-[#16233d] p-3">Proforma {{proformaPago?.codigo}} · Total S/ {{proformaPago?.total | number:'1.2-2'}}</p>
+    <label class="grid gap-1 text-sm">Tipo de comprobante solicitado<p-select name="tipoComprobantePago" [(ngModel)]="tipoComprobanteId" [options]="tiposComprobante" optionLabel="nombre" optionValue="idTipoComprobante" placeholder="Seleccionar tipo" styleClass="w-full"></p-select></label>
+    <label class="grid gap-1 text-sm">Método de pago<p-select name="metodoPago" [(ngModel)]="metodoPagoId" [options]="metodosPago" optionLabel="nombre" optionValue="idMetodoPago" placeholder="Seleccionar método" styleClass="w-full"></p-select></label>
+    <label class="grid gap-1 text-sm">Fecha de pago<input pInputText [value]="(fechaActual | date:'dd/MM/yyyy HH:mm')" readonly class="bg-[#16233d]" /></label>
+    <p class="text-xs text-white">La fecha se asigna automáticamente al registrar el pago.</p>
+    <div class="flex justify-end gap-2"><button pButton type="button" label="Cancelar" severity="secondary" [text]="true" (click)="mostrarFormularioPago = false"></button><button pButton type="submit" label="Confirmar pago" icon="pi pi-check"></button></div>
+  </form>
+</p-dialog>
+<p-dialog [(visible)]="mostrarFormularioUsuario" header="Crear cuenta de usuario" [modal]="true" [style]="{width:'36rem'}">
+  <form class="grid gap-4 sm:grid-cols-2" (ngSubmit)="guardarUsuario()">
+    <label class="grid gap-1 text-sm">Nombre<input pInputText name="nombreUsuario" [(ngModel)]="usuarioNuevo.nombre" required /></label>
+    <label class="grid gap-1 text-sm">Apellido<input pInputText name="apellidoUsuario" [(ngModel)]="usuarioNuevo.apellido" required /></label>
+    <label class="grid gap-1 text-sm">Correo<input pInputText type="email" name="correoUsuario" [(ngModel)]="usuarioNuevo.correo" required /></label>
+    <label class="grid gap-1 text-sm">Contraseña<input pInputText type="password" name="passwordUsuario" [(ngModel)]="usuarioNuevo.password" minlength="6" required /></label>
+    <label class="grid gap-1 text-sm">DNI<input pInputText name="dniUsuario" [(ngModel)]="usuarioNuevo.dni" /></label>
+    <label class="grid gap-1 text-sm">Teléfono<input pInputText name="telefonoUsuario" [(ngModel)]="usuarioNuevo.telefono" /></label>
+    <label class="grid gap-1 text-sm sm:col-span-2">Rol
+      <p-select name="rolUsuario" [(ngModel)]="usuarioNuevo.rolId" [options]="roles" optionLabel="nombre" optionValue="idRol" placeholder="Seleccionar rol" styleClass="w-full"></p-select>
+    </label>
+    <div class="flex justify-end gap-2 sm:col-span-2">
+      <button pButton type="button" label="Cancelar" severity="secondary" [text]="true" (click)="mostrarFormularioUsuario = false"></button>
+      <button pButton type="submit" label="Crear cuenta" icon="pi pi-check" [disabled]="usuarioNuevo.rolId <= 0"></button>
+    </div>
+  </form>
+</p-dialog>
+<p-dialog 
+  [visible]="dialogo === 'categoria'" 
+  header="Categoría" 
+  [modal]="true" 
+  [style]="{width:'28rem'}" 
+  (visibleChange)="dialogo = $event ? 'categoria' : null">
+  <label class="mb-1 block text-sm">Nombre</label>
+  <input pInputText [(ngModel)]="categoria.nombre" class="w-full" />
+  <label class="mb-1 mt-4 block text-sm">Descripción</label>
+  <textarea pInputText [(ngModel)]="categoria.descripcion" rows="3" class="w-full resize-y"></textarea>
+  <div class="mt-6 flex justify-end">
+    <button  
+      pButton type="button" 
+      label="Guardar" 
+      icon="pi pi-check" 
+      (click)="guardarCategoria()">
+    </button>
+  </div>
+</p-dialog>
+<p-dialog 
+  [visible]="dialogo === 'proveedor'" 
+  header="Proveedor" 
+  [modal]="true" 
+  [style]="{width:'32rem'}" 
+  (visibleChange)="dialogo = $event ? 'proveedor' : null">
+  <div class="grid gap-4">
+    <div>
+      <label class="mb-1 block text-sm">Nombre</label>
+      <input pInputText [(ngModel)]="proveedor.nombre" class="w-full" />
+    </div>
+    <div>
+      <label class="mb-1 block text-sm">RUC</label>
+      <input pInputText [(ngModel)]="proveedor.ruc" maxlength="11" class="w-full" />
+    </div>
+    <div>
+      <label class="mb-1 block text-sm">Teléfono</label>
+      <input pInputText [(ngModel)]="proveedor.telefono" class="w-full" />
+    </div>
+    <div>
+      <label class="mb-1 block text-sm">Correo</label>
+      <input pInputText [(ngModel)]="proveedor.correo" class="w-full" />
+    </div>
+    <div>
+      <label class="mb-1 block text-sm">Dirección</label>
+      <input pInputText [(ngModel)]="proveedor.direccion" class="w-full" />
+    </div>
+  </div>
+  <div class="mt-6 flex justify-end">
+    <button pButton type="button" label="Guardar" icon="pi pi-check" (click)="guardarProveedor()">
+    </button>
+  </div>
+</p-dialog>
+</main>
+
+

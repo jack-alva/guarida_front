@@ -1,0 +1,110 @@
+<main class="lp lp-page">
+  <div class="lp-wrap">
+    <app-pasos-pedido [actual]="1" />
+
+    <header class="lp-pagehead">
+      <div>
+        <h1 class="lp-title">Tu pedido</h1>
+        <p class="lp-subtitle">Revisa las cantidades antes de reservar. Apartamos las unidades {{ horasReserva }} horas y pagas al recoger.</p>
+      </div>
+      @if (items().length) {
+        <a routerLink="/catalogo" class="lp-link"><i class="pi pi-arrow-left" aria-hidden="true"></i> Seguir comprando</a>
+      }
+    </header>
+
+    @if (!items().length) {
+      <div class="lp-empty">
+        <span class="lp-empty__icon"><i class="pi pi-shopping-cart" aria-hidden="true"></i></span>
+        <h2 class="lp-h3">Tu pedido está vacío.</h2>
+        <p>Busca tus repuestos en el catálogo y agrégalos aquí para reservarlos.</p>
+        <div class="lp-empty__actions">
+          <a routerLink="/catalogo" class="lp-btn lp-btn--primary">Ir al catálogo <i class="pi pi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+      </div>
+
+      @if (sugeridos().length) {
+        <h2 class="lp-section-title">Disponible hoy en tienda</h2>
+        <div class="lp-grid">
+          @for (producto of sugeridos(); track producto.idProducto) {
+            <app-product-card [producto]="producto" />
+          }
+        </div>
+      }
+    } @else {
+      <ng-template #ctaReserva>
+        @if (conSesion) {
+          <a routerLink="/proformas/generar" class="lp-btn lp-btn--primary lp-btn--block">Reservar pedido <i class="pi pi-arrow-right" aria-hidden="true"></i></a>
+        } @else {
+          <a routerLink="/login" [queryParams]="{ returnUrl: '/proformas/generar' }" class="lp-btn lp-btn--primary lp-btn--block">Inicia sesión para reservar <i class="pi pi-arrow-right" aria-hidden="true"></i></a>
+        }
+      </ng-template>
+
+      <!-- En móvil, total y botón siempre a mano (pulgar). -->
+      <div class="lp-cart-cta">
+        <span><strong>S/ {{ totales().total | number: '1.2-2' }}</strong><small>IGV incluido</small></span>
+        <ng-container [ngTemplateOutlet]="ctaReserva" />
+      </div>
+
+      <div class="lp-cart">
+        <ul class="lp-cart__list" aria-label="Repuestos del pedido">
+          @for (item of items(); track item.producto.idProducto) {
+            <li class="lp-cartline">
+              <div class="lp-cartline__thumb">
+                @if (item.producto.imagenUrl) {
+                  <img [src]="item.producto.imagenUrl" alt="" (error)="usarImagenAlternativa($event)" />
+                } @else {
+                  <i class="pi pi-image" aria-hidden="true"></i>
+                }
+              </div>
+
+              <div class="lp-cartline__info">
+                <span class="lp-cartline__code">{{ item.producto.codigo }} · {{ item.producto.marcaRepuesto?.nombre }}</span>
+                <h2 class="lp-cartline__name">{{ item.producto.nombre }}</h2>
+                <span class="lp-cartline__unit">S/ {{ conIgv(item.producto.precioVenta ?? 0) | number: '1.2-2' }} c/u</span>
+
+                <div class="lp-cartline__controls">
+                  <div class="lp-qty" role="group" [attr.aria-label]="'Cantidad de ' + item.producto.nombre">
+                    <button type="button" [attr.aria-label]="item.cantidad === 1 ? 'Quitar del pedido' : 'Quitar una unidad'" (click)="disminuir(item)">
+                      <i class="pi" [class.pi-minus]="item.cantidad > 1" [class.pi-trash]="item.cantidad === 1" aria-hidden="true"></i>
+                    </button>
+                    <span class="lp-qty__value" aria-live="polite">{{ item.cantidad }}</span>
+                    <button type="button" aria-label="Agregar una unidad" [disabled]="item.cantidad >= disponibles(item)" (click)="aumentar(item)">
+                      <i class="pi pi-plus" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <span class="lp-cartline__stock">
+                    {{ item.cantidad >= disponibles(item) ? 'Máximo disponible' : disponibles(item) + ' disponibles' }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="lp-cartline__end">
+                <strong class="lp-cartline__subtotal">S/ {{ conIgv(item.subtotal) | number: '1.2-2' }}</strong>
+                <button type="button" class="lp-cartline__remove" [attr.aria-label]="'Quitar ' + item.producto.nombre + ' del pedido'" (click)="eliminar(item)">
+                  <i class="pi pi-times" aria-hidden="true"></i> Quitar
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+
+        <aside class="lp-summary" aria-labelledby="resumen-titulo">
+          <h2 id="resumen-titulo" class="lp-h3">Resumen</h2>
+          <dl class="lp-totals">
+            <div class="lp-totals__total lp-totals__total--top"><dt>Total a pagar en tienda <small>IGV incluido · {{ unidades() }} {{ unidades() === 1 ? 'unidad' : 'unidades' }}</small></dt><dd>S/ {{ totales().total | number: '1.2-2' }}</dd></div>
+            <div class="lp-totals__part"><dt>Valor sin IGV</dt><dd>S/ {{ totales().subtotal | number: '1.2-2' }}</dd></div>
+            <div class="lp-totals__part"><dt>IGV ({{ igvPorcentaje }} %)</dt><dd>S/ {{ totales().igv | number: '1.2-2' }}</dd></div>
+          </dl>
+          <ng-container [ngTemplateOutlet]="ctaReserva" />
+          <p class="lp-summary__note">{{ conSesion ? 'No se cobra nada en la web.' : 'Tu pedido se guarda mientras inicias sesión. No se cobra nada en la web.' }}</p>
+
+          <ul class="lp-assurances">
+            <li><i class="pi pi-clock" aria-hidden="true"></i><span><strong>{{ horasReserva }} h apartado</strong> desde que confirmas la reserva.</span></li>
+            <li><i class="pi pi-wallet" aria-hidden="true"></i><span><strong>Pagas en tienda</strong> con efectivo, tarjeta, Yape, Plin o transferencia.</span></li>
+            <li><i class="pi pi-car" aria-hidden="true"></i><span><strong>Revisas antes de pagar</strong> y confirmamos que le queda a tu auto.</span></li>
+          </ul>
+        </aside>
+      </div>
+    }
+  </div>
+</main>

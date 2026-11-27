@@ -1,0 +1,24 @@
+@if (esTemaCliente()) {
+<footer class="lp-footer">
+  <div class="lp-footer__inner">
+    <div class="lp-footer__brand">
+      <div class="lp-brand">
+        <span class="lp-brand__mark"><i class="pi pi-cog" aria-hidden="true"></i></span>
+        <span>La Guarida de los Repuestos</span>
+      </div>
+      <p>Repuestos automotrices con reserva en línea y recojo en tienda.</p>
+    </div>
+    <nav class="lp-footer__links" aria-label="Pie de página">
+      <a routerLink="/catalogo">Catálogo</a>
+      <a routerLink="/carrito">Tu pedido</a>
+      <a routerLink="/proformas">Mis proformas</a>
+      <a routerLink="/home" fragment="contacto">Contacto</a>
+    </nav>
+    <p class="lp-footer__legal">© {{ anio }} La Guarida de los Repuestos E.I.R.L.</p>
+  </div>
+</footer>
+} @else {
+<footer class="border-t border-slate-800 bg-[#0a111f] px-6 py-5 text-center text-sm font-medium text-slate-300">
+  © {{ anio }} La Guarida de los Repuestos E.I.R.L.
+</footer>
+}

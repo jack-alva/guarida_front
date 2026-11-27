@@ -1,0 +1,108 @@
+<main class="lp lp-page">
+  <div class="lp-wrap">
+    @if (proforma(); as reserva) {
+      @if (recienCreada() && activa()) {
+        <!-- ========== Recién reservada ========== -->
+        <app-pasos-pedido [actual]="3" />
+        <section class="lp-success" aria-labelledby="exito-titulo">
+          <span class="lp-success__icon"><i class="pi pi-check" aria-hidden="true"></i></span>
+          <div>
+            <h1 id="exito-titulo" class="lp-title">Reserva confirmada.</h1>
+            <p class="lp-subtitle">
+              Apartamos tus repuestos hasta el <strong>{{ reserva.fechaVencimientoReserva | date: "EEEE d 'de' MMMM, HH:mm" }}</strong>.
+              Presenta este código en el mostrador:
+            </p>
+          </div>
+          <div class="lp-success__code">
+            <span>Tu código</span>
+            <strong>{{ reserva.codigo }}</strong>
+          </div>
+        </section>
+
+        <ol class="lp-next">
+          <li><i class="pi pi-map-marker" aria-hidden="true"></i><div><strong>Ve a la tienda</strong><span>Antes de que venza tu reserva.</span></div></li>
+          <li><i class="pi pi-qrcode" aria-hidden="true"></i><div><strong>Muestra tu código</strong><span>Lo buscamos y te entregamos las piezas para revisarlas.</span></div></li>
+          <li><i class="pi pi-wallet" aria-hidden="true"></i><div><strong>Paga y llévatelo</strong><span>Efectivo, tarjeta, Yape, Plin o transferencia.</span></div></li>
+        </ol>
+      } @else {
+        <a routerLink="/proformas" class="lp-link lp-link--muted lp-back"><i class="pi pi-arrow-left" aria-hidden="true"></i> Mis proformas</a>
+
+        <header class="lp-pagehead">
+          <div>
+            <div class="lp-title-row">
+              <h1 class="lp-title lp-mono-title">{{ reserva.codigo }}</h1>
+              <app-estado-badge [estado]="estado()" />
+            </div>
+            <p class="lp-subtitle">{{ info().descripcion }}</p>
+          </div>
+        </header>
+
+        @if (terminada()) {
+          <p class="lp-alert lp-alert--soft" role="status">
+            <i class="pi pi-info-circle" aria-hidden="true"></i>
+            <span>Si aún necesitas estos repuestos, <a routerLink="/catalogo">vuelve a pedirlos desde el catálogo</a>.</span>
+          </p>
+        } @else {
+          <ol class="lp-progress" aria-label="Seguimiento de la reserva">
+            @for (paso of pasos; track paso.estado; let i = $index) {
+              <li class="lp-progress__step" [class.is-done]="i < pasoActual()" [class.is-current]="i === pasoActual()"
+                [attr.aria-current]="i === pasoActual() ? 'step' : null">
+                <span class="lp-progress__dot">
+                  @if (i < pasoActual()) { <i class="pi pi-check" aria-hidden="true"></i> }
+                </span>
+                <span class="lp-progress__label">{{ paso.etiqueta }}</span>
+              </li>
+            }
+          </ol>
+        }
+      }
+
+      @if (activa() && horas() !== null) {
+        <p class="lp-countdown">
+          <i class="pi pi-clock" aria-hidden="true"></i>
+          <span>
+            @if (horas()! > 0) {
+              Quedan <strong>{{ horas() }} horas</strong> para recogerla (hasta el {{ reserva.fechaVencimientoReserva | date: "EEEE d 'de' MMMM, HH:mm" }}).
+            } @else {
+              La reserva vence hoy. Acércate a la tienda lo antes posible.
+            }
+          </span>
+        </p>
+      }
+
+      <div class="lp-actions lp-actions--start">
+        <button type="button" class="lp-btn lp-btn--primary" (click)="compartir()"><i class="pi pi-share-alt" aria-hidden="true"></i> Compartir código</button>
+        <button type="button" class="lp-btn lp-btn--ghost" (click)="imprimir()"><i class="pi pi-print" aria-hidden="true"></i> Imprimir</button>
+        @if (recienCreada()) {
+          <a routerLink="/proformas" class="lp-btn lp-btn--ghost">Mis proformas</a>
+        }
+      </div>
+
+      <app-proforma-documento [proforma]="reserva" />
+
+      @if (anulable()) {
+        <section class="lp-cancel" aria-labelledby="anular-titulo">
+          @if (confirmandoAnulacion()) {
+            <p id="anular-titulo"><strong>¿Anular la reserva {{ reserva.codigo }}?</strong> Las unidades vuelven al stock y otro cliente podría llevarlas.</p>
+            <div class="lp-cancel__actions">
+              <button type="button" class="lp-btn lp-btn--danger lp-btn--sm" (click)="anular()">Sí, anular reserva</button>
+              <button type="button" class="lp-btn lp-btn--ghost lp-btn--sm" (click)="confirmandoAnulacion.set(false)">No, mantenerla</button>
+            </div>
+          } @else {
+            <p id="anular-titulo">¿Ya no la necesitas? Anúlala para liberar las unidades.</p>
+            <button type="button" class="lp-link lp-link--muted" (click)="confirmandoAnulacion.set(true)">Anular reserva</button>
+          }
+        </section>
+      }
+    } @else {
+      <div class="lp-empty">
+        <span class="lp-empty__icon"><i class="pi pi-question" aria-hidden="true"></i></span>
+        <h1 class="lp-h3">No encontramos esa proforma.</h1>
+        <p>Revisa el código o búscala en tu lista de proformas.</p>
+        <div class="lp-empty__actions">
+          <a routerLink="/proformas" class="lp-btn lp-btn--primary">Ver mis proformas</a>
+        </div>
+      </div>
+    }
+  </div>
+</main>

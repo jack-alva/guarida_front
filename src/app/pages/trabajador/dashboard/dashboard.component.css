@@ -1,0 +1,26 @@
+:host ::ng-deep .p-datatable-wrapper,
+:host ::ng-deep .p-datatable {
+  overflow: visible !important;
+}
+
+:host ::ng-deep .p-select-overlay {
+  z-index: 3000 !important;
+}
+
+.dashboard-admin h3,
+.dashboard-admin label {
+  color: #fff;
+}
+
+.dashboard-admin section.rounded-xl,
+.dashboard-admin article.rounded-xl,
+.dashboard-admin article.rounded-lg {
+  border: 1px solid rgb(255 255 255 / 0.3);
+}
+.dashboard-admin .rounded-xl {
+  border: 1px solid rgb(255 255 255 / 0.3);
+}
+
+.dashboard-admin .border-b {
+  border-color: rgb(255 255 255 / 0.3);
+}

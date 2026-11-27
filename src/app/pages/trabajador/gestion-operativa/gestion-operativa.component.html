@@ -1,0 +1,121 @@
+<main class="min-h-screen bg-[#0a111f] px-4 py-8 lg:px-8">
+  <div class="mx-auto max-w-7xl">
+    <h1 class="text-3xl font-bold">Gestión de operaciones</h1>
+    <p class="mt-2 text-slate-300">Consulta de empleados, compras, compatibilidad y pagos.</p>
+    <nav class="my-6 flex flex-wrap gap-2">
+      <button *ngFor="let tabla of tablas" pButton type="button" [label]="tabla.titulo" [text]="seleccionada.key !== tabla.key" (click)="cargar(tabla)"></button>
+    </nav>
+    <p *ngIf="error" class="mb-4 rounded-lg bg-red-50 p-4 text-red-700">{{ error }}</p>
+    <section class="overflow-x-auto rounded-xl bg-[#111c31] p-4 shadow-sm">
+      <h2 class="mb-4 text-xl font-semibold">{{ seleccionada.titulo }}</h2>
+      <form *ngIf="seleccionada.key === 'metodos-pago'" class="mb-5 flex flex-wrap items-end gap-3" (ngSubmit)="registrarMetodoPago()">
+        <label class="grid gap-1 text-sm font-medium">Método
+          <select name="metodoPago" [(ngModel)]="nuevoMetodoPago" class="rounded-lg border border-slate-600 px-3 py-2">
+            <option value="">Seleccionar</option><option *ngFor="let metodo of metodosPagoPermitidos" [value]="metodo">{{ metodo }}</option>
+          </select>
+        </label>
+        <button pButton type="submit" label="Registrar método" icon="pi pi-plus" [disabled]="!nuevoMetodoPago || guardandoMetodoPago"></button>
+      </form>
+      <form *ngIf="seleccionada.key !== 'metodos-pago'" class="mb-5 grid gap-3 rounded-lg bg-[#0a111f] p-4 sm:grid-cols-2 lg:grid-cols-3" (ngSubmit)="registrarSeleccionada()">
+        <ng-container *ngIf="seleccionada.key === 'empleados'">
+          <label class="grid gap-1 text-sm font-medium">ID de usuario
+            <input name="usuarioId" type="number" min="1" [(ngModel)]="nuevoUsuarioId" class="rounded-lg border border-slate-600 px-3 py-2" />
+          </label>
+          <label class="grid gap-1 text-sm font-medium">Código de empleado
+            <input name="codigoEmpleado" [(ngModel)]="nuevoCodigoEmpleado" class="rounded-lg border border-slate-600 px-3 py-2" placeholder="EMP-001" />
+          </label>
+          <label class="grid gap-1 text-sm font-medium">Fecha de ingreso
+            <input name="fechaIngreso" type="date" [(ngModel)]="nuevaFechaIngreso" class="rounded-lg border border-slate-600 px-3 py-2" />
+          </label>
+        </ng-container>
+        <label *ngIf="['marcas-repuesto','marcas-vehiculo'].includes(seleccionada.key)" class="grid gap-1 text-sm font-medium">Nombre
+          <input name="nombre" [(ngModel)]="nuevoNombre" class="rounded-lg border border-slate-600 px-3 py-2" />
+        </label>
+        <ng-container *ngIf="seleccionada.key === 'modelos-vehiculo'">
+          <label class="grid gap-1 text-sm font-medium">ID de marca de vehículo
+            <input name="marcaVehiculoId" type="number" min="1" [(ngModel)]="nuevaMarcaVehiculoId" class="rounded-lg border border-slate-600 px-3 py-2" />
+          </label>
+          <label class="grid gap-1 text-sm font-medium">Nombre del modelo
+            <input name="nombreModelo" [(ngModel)]="nuevoNombreModelo" class="rounded-lg border border-slate-600 px-3 py-2" placeholder="Corolla" />
+          </label>
+        </ng-container>
+        <ng-container *ngIf="seleccionada.key === 'compatibilidades'">
+          <label class="grid gap-1 text-sm font-medium">ID de producto
+            <input name="compatProductoId" type="number" min="1" [(ngModel)]="nuevoProductoId" class="rounded-lg border border-slate-600 px-3 py-2" />
+          </label>
+          <label class="grid gap-1 text-sm font-medium">ID de modelo de vehículo
+            <input name="compatModeloId" type="number" min="1" [(ngModel)]="nuevoModeloVehiculoId" class="rounded-lg border border-slate-600 px-3 py-2" />
+          </label>
+        </ng-container>
+        <ng-container *ngIf="seleccionada.key === 'estados-orden' || seleccionada.key === 'estados-proforma' || seleccionada.key === 'tipos-comprobante'">
+          <label class="grid gap-1 text-sm font-medium">{{ seleccionada.key === 'estados-orden' ? 'Estado de orden' : seleccionada.key === 'estados-proforma' ? 'Estado de proforma' : 'Tipo de comprobante' }}
+            <select name="nombreEstado" [(ngModel)]="nuevoNombre" class="rounded-lg border border-slate-600 px-3 py-2">
+              <option value="">Seleccionar</option>
+              <option *ngFor="let nombre of opcionesNombre" [value]="nombre">{{ nombre }}</option>
+            </select>
+          </label>
+        </ng-container>
+        <ng-container *ngIf="seleccionada.key === 'ordenes-compra'">
+          <label class="grid gap-1 text-sm font-medium">Código de orden
+            <input name="codigoOrden" [(ngModel)]="nuevoCodigoOrden" class="rounded-lg border border-slate-600 px-3 py-2" placeholder="OC-001" />
+          </label>
+          <label class="grid gap-1 text-sm font-medium">ID de proveedor
+            <input name="proveedorId" type="number" min="1" [(ngModel)]="nuevoProveedorId" class="rounded-lg border border-slate-600 px-3 py-2" />
+          </label>
+          <label class="grid gap-1 text-sm font-medium">ID de empleado
+            <input name="ordenEmpleadoId" type="number" min="1" [(ngModel)]="nuevoEmpleadoId" class="rounded-lg border border-slate-600 px-3 py-2" />
+          </label>
+          <label class="grid gap-1 text-sm font-medium">ID de estado de orden
+            <input name="estadoOrdenId" type="number" min="1" [(ngModel)]="nuevoEstadoOrdenId" class="rounded-lg border border-slate-600 px-3 py-2" />
+          </label>
+          <label class="grid gap-1 text-sm font-medium">Total de compra
+            <input name="totalCompra" type="number" min="0" step="0.01" [(ngModel)]="nuevoTotalCompra" class="rounded-lg border border-slate-600 px-3 py-2" />
+          </label>
+        </ng-container>
+        <ng-container *ngIf="seleccionada.key === 'detalles-orden'">
+          <label class="grid gap-1 text-sm font-medium">ID de orden de compra
+            <input name="detalleOrdenId" type="number" min="1" [(ngModel)]="nuevoOrdenCompraId" class="rounded-lg border border-slate-600 px-3 py-2" />
+          </label>
+          <label class="grid gap-1 text-sm font-medium">ID de producto
+            <input name="detalleProductoId" type="number" min="1" [(ngModel)]="nuevoProductoId" class="rounded-lg border border-slate-600 px-3 py-2" />
+          </label>
+          <label class="grid gap-1 text-sm font-medium">Cantidad
+            <input name="cantidad" type="number" min="1" [(ngModel)]="nuevaCantidad" class="rounded-lg border border-slate-600 px-3 py-2" />
+          </label>
+          <label class="grid gap-1 text-sm font-medium">Costo unitario
+            <input name="costoUnitario" type="number" min="0.01" step="0.01" [(ngModel)]="nuevoCostoUnitario" class="rounded-lg border border-slate-600 px-3 py-2" />
+          </label>
+        </ng-container>
+        <ng-container *ngIf="seleccionada.key === 'comprobantes-pago'">
+          <label class="grid gap-1 text-sm font-medium">ID de proforma
+            <input name="comprobanteProformaId" type="number" min="1" [(ngModel)]="nuevaProformaId" class="rounded-lg border border-slate-600 px-3 py-2" />
+          </label>
+          <label class="grid gap-1 text-sm font-medium">ID de empleado cajero
+            <input name="cajeroId" type="number" min="1" [(ngModel)]="nuevoEmpleadoId" class="rounded-lg border border-slate-600 px-3 py-2" />
+          </label>
+          <label class="grid gap-1 text-sm font-medium">ID de tipo de comprobante
+            <select name="tipoComprobanteId" [(ngModel)]="nuevoTipoComprobanteId" class="rounded-lg border border-slate-600 px-3 py-2">
+              <option [ngValue]="0">Seleccionar tipo</option><option *ngFor="let tipo of tiposComprobanteLista" [ngValue]="tipo.idTipoComprobante">{{ tipo.nombre }}</option>
+            </select>
+          </label>
+          <label class="grid gap-1 text-sm font-medium">Método de pago
+            <select name="comprobanteMetodo" [(ngModel)]="nuevoMetodoPagoId" class="rounded-lg border border-slate-600 px-3 py-2">
+              <option [ngValue]="null">Seleccionar método</option><option *ngFor="let metodo of metodosPago" [ngValue]="metodo.idMetodoPago">{{ metodo.nombre }}</option>
+            </select>
+          </label>
+          <label class="grid gap-1 text-sm font-medium">Número de comprobante
+            <input name="numeroComprobante" [(ngModel)]="nuevoNumeroComprobante" class="rounded-lg border border-slate-600 px-3 py-2" />
+          </label>
+          <label class="grid gap-1 text-sm font-medium">Monto pagado
+            <input name="montoPagado" type="number" min="0.01" step="0.01" [(ngModel)]="nuevoMontoPagado" class="rounded-lg border border-slate-600 px-3 py-2" />
+          </label>
+        </ng-container>
+        <button *ngIf="seleccionada.key !== 'metodos-pago'" pButton type="submit" label="Registrar" icon="pi pi-plus" class="sm:col-span-2 lg:col-span-3" [disabled]="guardando"></button>
+      </form>
+      <app-crud-table [value]="filas" [dataKey]="claveTabla" emptyMessage="No hay registros.">
+        <ng-template #header><tr class="bg-[#16233d] text-left"><th *ngFor="let col of seleccionada.columnas" class="px-4 py-3">{{ col.label }}</th><th class="px-4 py-3">Acciones</th></tr></ng-template>
+        <ng-template #body let-fila><tr class="border-b border-slate-700"><td *ngFor="let col of seleccionada.columnas" class="px-4 py-3">{{ valor(fila, col.field) }}</td><td class="px-4 py-3"><button pButton type="button" label="Eliminar" icon="pi pi-trash" severity="danger" [text]="true" (click)="eliminarFila(fila)"></button></td></tr></ng-template>
+      </app-crud-table>
+    </section>
+  </div>
+</main>

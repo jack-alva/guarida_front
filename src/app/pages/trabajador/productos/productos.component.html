@@ -1,0 +1,56 @@
+<main class="min-h-screen bg-[#0a111f]">
+
+  <div class="mx-auto max-w-7xl px-6 py-10">
+
+    <div class="flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl font-bold">Productos</h1><button pButton type="button" label="Nuevo producto" icon="pi pi-plus" (click)="mostrarFormulario = true"></button></div>
+
+    <p class="mt-2 text-slate-400">
+      Inventario de repuestos disponibles.
+    </p>
+    <p *ngIf="error" class="mt-4 rounded-lg bg-red-50 p-4 text-red-700">{{ error }}</p>
+
+
+    <div
+      class="mt-8 overflow-hidden rounded-xl bg-[#111c31] shadow-sm"
+    >
+
+      <app-crud-table [value]="productos" dataKey="idProducto" emptyMessage="No hay productos registrados.">
+        <ng-template #header>
+          <tr class="bg-[#16233d] text-left text-sm text-slate-300">
+            <th class="px-6 py-4">Código</th><th class="px-6 py-4">Producto</th><th class="px-6 py-4">Categoría</th><th class="px-6 py-4">Marca</th><th class="px-6 py-4">Descripción</th><th class="px-6 py-4">Precio</th><th class="px-6 py-4">Stock actual</th><th class="px-6 py-4">Stock reservado</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-producto>
+          <tr class="border-b border-slate-700 last:border-0">
+            <td class="px-6 py-4 text-sm">{{ producto.codigo }}</td>
+            <td class="px-6 py-4 font-semibold">{{ producto.nombre }}</td>
+            <td class="px-6 py-4 text-sm text-slate-400">{{ producto.categoria?.nombre }}</td>
+            <td class="px-6 py-4 text-sm text-slate-400">{{ producto.marcaRepuesto?.nombre }}</td>
+            <td class="px-6 py-4 text-sm text-slate-400">{{ producto.descripcion || '—' }}</td>
+            <td class="px-6 py-4">S/ {{ (producto.precioVenta || 0).toFixed(2) }}</td>
+            <td class="px-6 py-4"><span [class]="producto.stockActual <= 10 ? 'font-semibold text-red-500' : 'font-semibold text-green-600'">{{ producto.stockActual }}</span></td>
+            <td class="px-6 py-4">{{ producto.stockReservado ?? 0 }}</td>
+          </tr>
+        </ng-template>
+      </app-crud-table>
+
+    </div>
+
+  </div>
+
+  <p-dialog [(visible)]="mostrarFormulario" header="Registrar producto" [modal]="true" [style]="{ width: '34rem' }">
+    <div class="grid gap-4 pt-2 sm:grid-cols-2">
+      <div><label class="mb-1 block text-sm font-medium">Código</label><input pInputText [(ngModel)]="nuevoProducto.codigo" class="w-full" placeholder="REP-007" /></div>
+      <div><label class="mb-1 block text-sm font-medium">Nombre</label><input pInputText [(ngModel)]="nuevoProducto.nombre" class="w-full" /></div>
+      <div class="sm:col-span-2"><label class="mb-1 block text-sm font-medium">Descripción</label><textarea pInputText [(ngModel)]="nuevoProducto.descripcion" rows="3" class="w-full resize-y"></textarea></div>
+      <div><label class="mb-1 block text-sm font-medium">Categoría</label><p-select [(ngModel)]="nuevoProducto.categoriaId" [options]="categorias" optionLabel="nombre" optionValue="idCategoria" placeholder="Seleccionar categoría" styleClass="w-full"></p-select></div>
+      <div><label class="mb-1 block text-sm font-medium">Marca de repuesto</label><p-select [(ngModel)]="nuevoProducto.marcaId" [options]="marcas" optionLabel="nombre" optionValue="idMarcaRepuesto" placeholder="Seleccionar marca" styleClass="w-full"></p-select></div>
+      <div><label class="mb-1 block text-sm font-medium">Proveedor</label><p-select [(ngModel)]="nuevoProducto.proveedorId" [options]="proveedores" optionLabel="nombre" optionValue="idProveedor" placeholder="Opcional" styleClass="w-full"></p-select></div>
+      <div><label class="mb-1 block text-sm font-medium">Imagen (URL)</label><input pInputText [(ngModel)]="nuevoProducto.imagenUrl" class="w-full" /></div>
+      <div><label class="mb-1 block text-sm font-medium">Precio de venta</label><p-inputNumber [(ngModel)]="nuevoProducto.precioVenta" mode="currency" currency="PEN" locale="es-PE" styleClass="w-full" /></div>
+      <div><label class="mb-1 block text-sm font-medium">Stock actual</label><p-inputNumber [(ngModel)]="nuevoProducto.stockActual" [min]="0" styleClass="w-full" /></div>
+    </div>
+    <div class="mt-6 flex justify-end gap-2"><button pButton type="button" label="Cancelar" severity="secondary" [text]="true" (click)="mostrarFormulario = false"></button><button pButton type="button" label="Guardar" icon="pi pi-check" (click)="guardarProducto()"></button></div>
+  </p-dialog>
+
+</main>

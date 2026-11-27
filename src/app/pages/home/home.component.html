@@ -1,0 +1,478 @@
+<main class="lp">
+
+  <!-- ==================== HERO ==================== -->
+  <section class="lp-hero" aria-labelledby="hero-titulo">
+    <div class="lp-wrap lp-hero__grid">
+      <div class="lp-hero__copy">
+        <h1 id="hero-titulo" class="lp-h1">
+          <span class="lp-line"><span style="--i: 0">El repuesto exacto,</span></span>
+          <span class="lp-line"><span style="--i: 1"><em>apartado</em> para ti.</span></span>
+        </h1>
+
+        <p class="lp-lead">
+          Búscalo por nombre, código o marca, resérvalo en línea y recógelo en tienda. Pagas al retirarlo.
+        </p>
+
+        <form class="lp-finder" role="search" (submit)="buscar($event)" (focusout)="alSalirDelBuscador($event)"
+          (keydown.escape)="buscadorAbierto.set(false)">
+          <div class="lp-search">
+            <i class="pi pi-search" aria-hidden="true"></i>
+            <label for="hero-busqueda" class="lp-sr-only">Buscar repuesto</label>
+            <input
+              id="hero-busqueda"
+              type="search"
+              autocomplete="off"
+              placeholder="Ej. pastillas de freno"
+              aria-controls="hero-resultados"
+              [attr.aria-expanded]="buscadorAbierto()"
+              [value]="busqueda()"
+              (focus)="buscadorAbierto.set(true)"
+              (input)="busqueda.set($any($event.target).value); buscadorAbierto.set(true)" />
+            <button type="submit" class="lp-btn lp-btn--primary">Buscar</button>
+          </div>
+
+          <!-- mousedown sin foco: así un clic en el panel no lo cierra antes de registrarse (Safari). -->
+          <div id="hero-resultados" class="lp-finder__panel" [hidden]="!buscadorAbierto()" (mousedown)="$event.preventDefault()">
+            @if (!busqueda().trim()) {
+              @if (categorias().length) {
+                <p class="lp-finder__title">Búsquedas rápidas</p>
+                <ul class="lp-chips" style="margin-top: 0">
+                  @for (categoria of categorias(); track categoria) {
+                    <li><button type="button" class="lp-chip lp-chip--btn" (click)="usarBusquedaRapida(categoria)">{{ categoria }}</button></li>
+                  }
+                </ul>
+              } @else {
+                <p class="lp-finder__empty">Escribe el nombre, el código o la marca del repuesto.</p>
+              }
+            } @else if (estadoCarga() === 'cargando') {
+              <p class="lp-finder__empty">Cargando el catálogo...</p>
+            } @else if (resultados().length) {
+              <ul class="lp-finder__list" aria-live="polite">
+                @for (producto of resultados(); track producto.idProducto) {
+                  <li class="lp-finder__row">
+                    <span class="lp-finder__thumb">
+                      @if (producto.imagenUrl) {
+                        <img [src]="producto.imagenUrl" alt="" loading="lazy" (error)="usarImagenAlternativa($event)" />
+                      } @else {
+                        <i class="pi pi-image" aria-hidden="true"></i>
+                      }
+                    </span>
+                    <span class="lp-finder__info">
+                      <span class="lp-finder__name">{{ producto.nombre }}</span>
+                      <span class="lp-finder__meta">
+                        {{ producto.marcaRepuesto?.nombre }}@if (numeroParte(producto); as numero) { · N.° {{ numero }} }@if (cantidadEnPedido(producto)) { · {{ cantidadEnPedido(producto) }} en tu pedido }
+                      </span>
+                    </span>
+                    <span class="lp-finder__price">S/ {{ precioFinal(producto) | number: '1.2-2' }}</span>
+                    @if (puedePedir()) {
+                      @if (disponibles(producto) > 0) {
+                        <button type="button" class="lp-btn lp-btn--primary lp-btn--sm" [attr.aria-label]="'Agregar ' + producto.nombre + ' al pedido'"
+                          (click)="agregarAlCarrito(producto)">
+                          <i class="pi pi-plus" aria-hidden="true"></i> Agregar
+                        </button>
+                      } @else {
+                        <span class="lp-finder__out">Agotado</span>
+                      }
+                    }
+                  </li>
+                }
+              </ul>
+              <button type="submit" class="lp-finder__all">Ver todos los resultados en el catálogo <i class="pi pi-arrow-right" aria-hidden="true"></i></button>
+            } @else {
+              <p class="lp-finder__empty">
+                No encontramos “{{ busqueda().trim() }}” en la web.
+                <a href="/home#contacto" (click)="irASeccion($event, 'contacto')">Pídelo por mensaje</a> y lo buscamos por ti.
+              </p>
+            }
+          </div>
+        </form>
+
+        <div class="lp-hero__aux">
+          <a class="lp-link" href="/home#como-funciona" (click)="irASeccion($event, 'como-funciona')">
+            Cómo funciona <i class="pi pi-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="lp-hero__visual">
+        <div class="lp-hero__frame">
+          <!-- TODO imagen: foto principal del mostrador o del almacén de la tienda -->
+          <app-image-slot label="Foto principal: mostrador o almacén de la tienda" medida="1200 × 1500 px" [prioritaria]="true" />
+        </div>
+
+        @if (estadoCarga() === 'cargando') {
+          <div class="lp-float" aria-hidden="true">
+            <div class="lp-skel" style="height: 12px; width: 40%"></div>
+            <div class="lp-skel" style="height: 20px; width: 80%; margin-top: 16px"></div>
+            <div class="lp-skel" style="height: 14px; width: 30%; margin-top: 10px"></div>
+            <div class="lp-skel" style="height: 22px; width: 45%; margin-top: 26px"></div>
+          </div>
+        }
+        @if (productoHero(); as producto) {
+          <article class="lp-float" aria-label="Producto disponible en tienda">
+            <div class="lp-float__top">
+              <span>{{ producto.codigo }}</span>
+              <span class="lp-float__stock">En stock</span>
+            </div>
+            <p class="lp-float__name">{{ producto.nombre }}</p>
+            <p class="lp-float__brand">{{ producto.marcaRepuesto?.nombre }}</p>
+            <div class="lp-float__bottom">
+              <span class="lp-float__price">S/ {{ precioFinal(producto) | number: '1.2-2' }}</span>
+              <span class="lp-float__note">{{ disponibles(producto) }} disponibles</span>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MARCAS ==================== -->
+  <section class="lp-marquee" [class.is-paused]="marquesinaEnPausa()" aria-labelledby="marcas-titulo">
+    <button type="button" class="lp-marquee__toggle" [attr.aria-pressed]="marquesinaEnPausa()"
+      [attr.aria-label]="marquesinaEnPausa() ? 'Reanudar el desplazamiento de marcas' : 'Pausar el desplazamiento de marcas'"
+      (click)="marquesinaEnPausa.set(!marquesinaEnPausa())">
+      <i class="pi" [class.pi-pause]="!marquesinaEnPausa()" [class.pi-play]="marquesinaEnPausa()" aria-hidden="true"></i>
+    </button>
+    <h2 id="marcas-titulo" class="lp-sr-only">Marcas que vendemos</h2>
+    <div class="lp-marquee__track">
+      <ul class="lp-marquee__list">
+        @for (marca of marcas(); track marca) {
+          <li class="lp-marquee__item">{{ marca }} <i class="pi pi-cog" aria-hidden="true"></i></li>
+        }
+      </ul>
+      <ul class="lp-marquee__list" aria-hidden="true">
+        @for (marca of marcas(); track marca) {
+          <li class="lp-marquee__item">{{ marca }} <i class="pi pi-cog"></i></li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ==================== VENTAJAS ==================== -->
+  <section id="ventajas" class="lp-section" aria-labelledby="ventajas-titulo">
+    <div class="lp-wrap">
+      <h2 id="ventajas-titulo" class="lp-h2" appReveal>Todo listo antes de que llegues.</h2>
+      <p class="lp-intro" appReveal [revealDelay]="80">
+        Eliges desde casa, nosotros lo separamos y tú solo pasas a recogerlo.
+      </p>
+
+      <div class="lp-bento">
+        <article class="lp-cell lp-cell--a" appSpotlight appReveal>
+          <!-- TODO imagen: cliente retirando su pedido en el mostrador -->
+          <app-image-slot label="Cliente recogiendo su pedido en el mostrador" medida="1400 × 1100 px" />
+          <div class="lp-cell__scrim" aria-hidden="true"></div>
+          <h3 class="lp-h3">Reservas en línea, pagas en el mostrador.</h3>
+          <p>Sin tarjetas ni adelantos en la web. Revisas la pieza en tienda y recién ahí pagas.</p>
+        </article>
+
+        <article class="lp-cell lp-cell--b" appSpotlight appReveal [revealDelay]="80">
+          <p class="lp-big" aria-label="48 horas"><span [appCountUp]="48">48</span><small>h</small></p>
+          <div>
+            <h3 class="lp-h3">Tu pedido, separado con tu nombre.</h3>
+            <p>Las unidades quedan apartadas durante dos días desde que generas la proforma.</p>
+          </div>
+        </article>
+
+        <article class="lp-cell lp-cell--c" appSpotlight appReveal [revealDelay]="160">
+          <span class="lp-cell__icon"><i class="pi pi-verified" aria-hidden="true"></i></span>
+          <div>
+            <h3 class="lp-h3">{{ marcas().length }} marcas que ya conoces.</h3>
+            <ul class="lp-brandlist">
+              @for (marca of marcas(); track marca) {
+                <li>{{ marca }}</li>
+              }
+            </ul>
+          </div>
+        </article>
+
+        <article class="lp-cell lp-cell--d" appSpotlight appReveal>
+          <span class="lp-cell__icon"><i class="pi pi-car" aria-hidden="true"></i></span>
+          <div>
+            <h3 class="lp-h3">Confirmamos que le queda a tu auto.</h3>
+            <p>Elige tu auto y el catálogo te marca qué le sirve. Igual lo verificamos antes de que pagues.</p>
+            <app-mi-auto ayuda="Lo guardamos para tus próximas visitas." />
+            @if (familias().length) {
+              <ul class="lp-chips" aria-label="Autos con repuestos en stock">
+                @for (item of familias(); track item.familia) {
+                  <li>
+                    <a class="lp-chip lp-chip--btn" routerLink="/catalogo" [queryParams]="{ busqueda: item.familia }">
+                      {{ item.familia }} <span class="lp-chip__count">{{ item.cantidad }}</span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </article>
+
+        <article class="lp-cell lp-cell--e" appSpotlight appReveal [revealDelay]="80">
+          <!-- TODO imagen: estanterías del almacén con repuestos ordenados -->
+          <app-image-slot label="Estanterías del almacén" medida="900 × 900 px" />
+          <div class="lp-cell__body">
+            <span class="lp-cell__icon"><i class="pi pi-box" aria-hidden="true"></i></span>
+            <div>
+              <h3 class="lp-h3">Stock real antes de salir de casa.</h3>
+              <p>Cada ficha muestra cuántas unidades quedan en tienda, sin llamadas.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CÓMO FUNCIONA ==================== -->
+  <section id="como-funciona" class="lp-section" aria-labelledby="como-titulo">
+    <div class="lp-wrap lp-how">
+      <div class="lp-how__aside" appReveal>
+        <h2 id="como-titulo" class="lp-h2">Tres pasos y una sola visita.</h2>
+        <p class="lp-intro">La web organiza tu pedido. La compra se cierra en tienda, como siempre.</p>
+        <p class="lp-pay-title">Medios de pago en tienda</p>
+        <ul class="lp-pay lp-tags">
+          @for (metodo of metodosPago; track metodo) {
+            <li class="lp-tag">{{ metodo }}</li>
+          }
+        </ul>
+      </div>
+
+      <div class="lp-steps">
+        <div class="lp-rail" aria-hidden="true"><div class="lp-rail__fill"></div></div>
+
+        <ol>
+        <li class="lp-step" appReveal>
+          <span class="lp-step__dot" aria-hidden="true"><i class="pi pi-search"></i></span>
+          <h3>Busca</h3>
+          <p>Encuentra tu repuesto por nombre, código o marca y revisa precio y stock al instante.</p>
+          <span class="lp-step__detail">Ejemplo: REP-002, pastillas de freno Brembo</span>
+        </li>
+
+        <li class="lp-step" appReveal>
+          <span class="lp-step__dot" aria-hidden="true"><i class="pi pi-bookmark"></i></span>
+          <h3>Reserva</h3>
+          <p>Arma tu pedido y genera la proforma. Recibes un código y apartamos las unidades.</p>
+          <span class="lp-step__detail">Válida por 48 horas. La cuenta se pide recién al reservar.</span>
+        </li>
+
+        <li class="lp-step" appReveal>
+          <span class="lp-step__dot" aria-hidden="true"><i class="pi pi-shopping-bag"></i></span>
+          <h3>Recoge y paga</h3>
+          <p>Muestra tu código en el mostrador, revisa la pieza y paga con el medio que prefieras.</p>
+          <span class="lp-step__detail">Te entregamos boleta o factura</span>
+        </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PRODUCTOS ==================== -->
+  <section id="destacados" class="lp-section" style="padding-top: 0" aria-labelledby="productos-titulo">
+    <div class="lp-wrap">
+      <div class="lp-products__head" appReveal>
+        <h2 id="productos-titulo" class="lp-h2">Disponible hoy en tienda.</h2>
+        <div class="lp-products__controls">
+          <a routerLink="/catalogo" class="lp-link">Ver catálogo completo <i class="pi pi-arrow-right" aria-hidden="true"></i></a>
+          @if (estadoCarga() === 'listo' && destacados().length > 3) {
+            <button type="button" class="lp-icon-btn" aria-label="Productos anteriores" (click)="moverCarril(-1)">
+              <i class="pi pi-arrow-left" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="lp-icon-btn" aria-label="Más productos" (click)="moverCarril(1)">
+              <i class="pi pi-arrow-right" aria-hidden="true"></i>
+            </button>
+          }
+        </div>
+      </div>
+
+      @switch (estadoCarga()) {
+        @case ('cargando') {
+          <div class="lp-track" aria-hidden="true">
+            @for (i of [1, 2, 3, 4]; track i) {
+              <div class="lp-pcard">
+                <div class="lp-skel" style="aspect-ratio: 4 / 3"></div>
+                <div class="lp-pcard__body">
+                  <div class="lp-skel" style="height: 12px; width: 35%"></div>
+                  <div class="lp-skel" style="height: 18px; width: 85%; margin-top: 14px"></div>
+                  <div class="lp-skel" style="height: 14px; width: 40%; margin-top: 10px"></div>
+                  <div class="lp-skel" style="height: 20px; width: 50%; margin-top: 32px"></div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+        @case ('error') {
+          <div class="lp-state" role="alert">
+            <div>
+              <strong>No pudimos cargar el catálogo.</strong>
+              Revisa tu conexión o inténtalo de nuevo en unos segundos.
+            </div>
+            <button type="button" class="lp-btn lp-btn--ghost" (click)="cargarProductos()">Reintentar</button>
+          </div>
+        }
+        @default {
+          @if (destacados().length) {
+            <div class="lp-track" #carril>
+              @for (producto of destacados(); track producto.idProducto) {
+                <app-product-card [producto]="producto" />
+              }
+            </div>
+          } @else {
+            <div class="lp-state">
+              <div>
+                <strong>Estamos reponiendo el catálogo.</strong>
+                Escríbenos y te avisamos cuando llegue el repuesto que buscas.
+              </div>
+            </div>
+          }
+        }
+      }
+    </div>
+  </section>
+
+  <!-- ==================== TESTIMONIOS ==================== -->
+  <!-- TODO: testimonios y fotos de ejemplo; reemplazar por reales (están en home.component.ts) -->
+  <section id="testimonios" class="lp-section" style="padding-top: 0" aria-labelledby="testimonios-titulo">
+    <div class="lp-wrap">
+      <h2 id="testimonios-titulo" class="lp-h2" appReveal>Clientes que ya reservan con nosotros.</h2>
+
+      <div class="lp-quotes">
+        <figure class="lp-quote lp-quote--feature" appReveal>
+          <span class="lp-quote__mark" aria-hidden="true">“</span>
+          <blockquote>{{ testimonioPrincipal.cita }}</blockquote>
+          <figcaption class="lp-person">
+            <span class="lp-person__photo"><app-image-slot [label]="'Foto de ' + testimonioPrincipal.nombre" /></span>
+            <span>
+              <span class="lp-person__name" style="display: block">{{ testimonioPrincipal.nombre }}</span>
+              <span class="lp-person__role">{{ testimonioPrincipal.rol }}</span>
+            </span>
+          </figcaption>
+        </figure>
+
+        <div class="lp-quote__stack">
+          @for (testimonio of testimonios; track testimonio.nombre; let i = $index) {
+            <figure class="lp-quote" appReveal [revealDelay]="(i + 1) * 100">
+              <blockquote>“{{ testimonio.cita }}”</blockquote>
+              <figcaption class="lp-person">
+                <span class="lp-person__photo"><app-image-slot [label]="'Foto de ' + testimonio.nombre" /></span>
+                <span>
+                  <span class="lp-person__name" style="display: block">{{ testimonio.nombre }}</span>
+                  <span class="lp-person__role">{{ testimonio.rol }}</span>
+                </span>
+              </figcaption>
+            </figure>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CONTACTO ==================== -->
+  <section id="contacto" class="lp-section" style="padding-top: 0" aria-labelledby="contacto-titulo">
+    <div class="lp-wrap lp-contact">
+      <div appReveal>
+        <h2 id="contacto-titulo" class="lp-h2">¿No ves tu repuesto en la web?</h2>
+        <p class="lp-intro">Cuéntanos marca, modelo y año de tu auto. Te respondemos con disponibilidad y precio.</p>
+
+        <!-- TODO: completar con los datos reales de la tienda -->
+        <dl class="lp-info">
+          <div class="lp-info__row">
+            <i class="pi pi-map-marker" aria-hidden="true"></i>
+            <div>
+              <dt>Dirección</dt>
+              <dd class="lp-pending">Dirección de la tienda (por completar)</dd>
+            </div>
+          </div>
+          <div class="lp-info__row">
+            <i class="pi pi-whatsapp" aria-hidden="true"></i>
+            <div>
+              <dt>Teléfono y WhatsApp</dt>
+              <dd class="lp-pending">Número de contacto (por completar)</dd>
+            </div>
+          </div>
+          <div class="lp-info__row">
+            <i class="pi pi-clock" aria-hidden="true"></i>
+            <div>
+              <dt>Horario de atención</dt>
+              <dd class="lp-pending">Días y horas de atención (por completar)</dd>
+            </div>
+          </div>
+        </dl>
+
+        <div class="lp-map">
+          <!-- TODO: reemplazar por el mapa de Google Maps embebido o una foto de la fachada -->
+          <app-image-slot label="Mapa o foto de la fachada" medida="1200 × 750 px" />
+        </div>
+      </div>
+
+      <div class="lp-form" appReveal [revealDelay]="100">
+        @if (nombreEnviado(); as nombre) {
+          <div class="lp-sent" role="status">
+            <i class="pi pi-check-circle" aria-hidden="true"></i>
+            <h3 class="lp-h3">Mensaje recibido, {{ nombre }}.</h3>
+            <p>Te escribiremos al número que dejaste en cuanto revisemos el stock.</p>
+            <button type="button" class="lp-btn lp-btn--ghost" (click)="escribirOtroMensaje()">Escribir otro mensaje</button>
+          </div>
+        } @else {
+          <form [formGroup]="contactoForm" (ngSubmit)="enviarContacto()" novalidate>
+            <div class="lp-form__grid">
+              <div class="lp-field" [class.lp-field--error]="campoInvalido('nombre')">
+                <label for="contacto-nombre">Nombre</label>
+                <input id="contacto-nombre" type="text" formControlName="nombre" autocomplete="name"
+                  [attr.aria-invalid]="campoInvalido('nombre')" aria-describedby="error-nombre" />
+                @if (campoInvalido('nombre')) {
+                  <span id="error-nombre" class="lp-field__error">Escribe tu nombre.</span>
+                }
+              </div>
+
+              <div class="lp-field" [class.lp-field--error]="campoInvalido('telefono')">
+                <label for="contacto-telefono">Teléfono o WhatsApp</label>
+                <input id="contacto-telefono" type="tel" formControlName="telefono" autocomplete="tel" inputmode="tel"
+                  [attr.aria-invalid]="campoInvalido('telefono')" aria-describedby="error-telefono" />
+                @if (campoInvalido('telefono')) {
+                  <span id="error-telefono" class="lp-field__error">
+                    {{ contactoForm.controls.telefono.hasError('required') ? 'Escribe un teléfono o WhatsApp.' : 'Revisa el número: solo dígitos, de 7 a 15.' }}
+                  </span>
+                }
+              </div>
+
+              <div class="lp-field" [class.lp-field--error]="campoInvalido('correo')">
+                <label for="contacto-correo">Correo <span>(opcional)</span></label>
+                <input id="contacto-correo" type="email" formControlName="correo" autocomplete="email"
+                  [attr.aria-invalid]="campoInvalido('correo')" aria-describedby="error-correo" />
+                @if (campoInvalido('correo')) {
+                  <span id="error-correo" class="lp-field__error">El correo no tiene un formato válido.</span>
+                }
+              </div>
+
+              <div class="lp-field">
+                <label for="contacto-vehiculo">Vehículo <span>(opcional)</span></label>
+                <input id="contacto-vehiculo" type="text" formControlName="vehiculo" placeholder="Toyota Yaris 2017"
+                  aria-describedby="ayuda-vehiculo" />
+                <span id="ayuda-vehiculo" class="lp-field__help">Marca, modelo y año.</span>
+              </div>
+
+              <div class="lp-field lp-field--full" [class.lp-field--error]="campoInvalido('mensaje')">
+                <label for="contacto-mensaje">¿Qué repuesto buscas?</label>
+                <textarea id="contacto-mensaje" formControlName="mensaje" placeholder="Ej. kit de embrague para mi Hyundai Accent"
+                  [attr.aria-invalid]="campoInvalido('mensaje')" aria-describedby="error-mensaje"></textarea>
+                @if (campoInvalido('mensaje')) {
+                  <span id="error-mensaje" class="lp-field__error">Cuéntanos un poco más (al menos 10 caracteres).</span>
+                }
+              </div>
+            </div>
+
+            <div class="lp-form__foot">
+              <button type="submit" class="lp-btn lp-btn--primary" [disabled]="enviando()">
+                @if (enviando()) {
+                  <span class="lp-spin" aria-hidden="true"></span> Enviando
+                } @else {
+                  Enviar mensaje <i class="pi pi-arrow-right" aria-hidden="true"></i>
+                }
+              </button>
+              <p class="lp-form__note">Respondemos en horario de atención.</p>
+            </div>
+          </form>
+        }
+      </div>
+    </div>
+  </section>
+
+  <app-order-bar />
+</main>

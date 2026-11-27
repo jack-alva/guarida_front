@@ -1,0 +1,77 @@
+<main class="lp lp-page">
+  <div class="lp-wrap">
+    <header class="lp-pagehead">
+      <div>
+        <h1 class="lp-title">Hola, {{ usuario?.nombre }}.</h1>
+        <p class="lp-subtitle">Tu pedido en curso, tus reservas y tus datos, en un solo lugar.</p>
+      </div>
+    </header>
+
+    <div class="lp-account">
+      <section class="lp-panel lp-account__order" aria-labelledby="cuenta-pedido">
+        <div class="lp-panel__head">
+          <span class="lp-panel__icon"><i class="pi pi-shopping-cart" aria-hidden="true"></i></span>
+          <h2 id="cuenta-pedido" class="lp-h3">Pedido en curso</h2>
+        </div>
+        @if (items().length) {
+          <p class="lp-account__big">S/ {{ totalPedido() | number: '1.2-2' }}</p>
+          <p class="lp-panel__note">IGV incluido, {{ unidades() }} {{ unidades() === 1 ? 'unidad' : 'unidades' }}. Aún sin reservar.</p>
+          <ul class="lp-mini-list">
+            @for (item of items().slice(0, 3); track item.producto.idProducto) {
+              <li><span><strong>{{ item.cantidad }} ×</strong> {{ item.producto.nombre }}</span></li>
+            }
+          </ul>
+          <a routerLink="/carrito" class="lp-btn lp-btn--primary">Revisar pedido <i class="pi pi-arrow-right" aria-hidden="true"></i></a>
+        } @else {
+          <p class="lp-panel__note">No tienes productos en tu pedido.</p>
+          <a routerLink="/catalogo" class="lp-btn lp-btn--ghost">Ir al catálogo <i class="pi pi-arrow-right" aria-hidden="true"></i></a>
+        }
+      </section>
+
+      <section class="lp-panel lp-account__active" aria-labelledby="cuenta-reservas">
+        <div class="lp-panel__head">
+          <span class="lp-panel__icon"><i class="pi pi-bookmark" aria-hidden="true"></i></span>
+          <h2 id="cuenta-reservas" class="lp-h3">Reservas activas</h2>
+        </div>
+        <p class="lp-big lp-big--sm">{{ activas.length }}</p>
+        @if (proximaAVencer; as proxima) {
+          <p class="lp-panel__note">
+            <strong>{{ proxima.codigo }}</strong> vence en {{ horas(proxima.fechaVencimientoReserva) }} h. Recógela a tiempo.
+          </p>
+        } @else {
+          <p class="lp-panel__note">No tienes reservas pendientes de recoger.</p>
+        }
+        <a routerLink="/proformas" class="lp-link">Ver mis proformas <i class="pi pi-arrow-right" aria-hidden="true"></i></a>
+      </section>
+
+      <section class="lp-panel lp-account__data" aria-labelledby="cuenta-datos">
+        <div class="lp-panel__head">
+          <span class="lp-panel__icon"><i class="pi pi-id-card" aria-hidden="true"></i></span>
+          <h2 id="cuenta-datos" class="lp-h3">Tus datos</h2>
+        </div>
+        <dl class="lp-kv">
+          <div><dt>Nombre</dt><dd>{{ usuario?.nombre }} {{ usuario?.apellido }}</dd></div>
+          <div><dt>Correo</dt><dd>{{ usuario?.correo }}</dd></div>
+          <div><dt>Tipo de cuenta</dt><dd>Cliente</dd></div>
+        </dl>
+        <p class="lp-panel__note">Para corregir tus datos, pídelo en el mostrador.</p>
+      </section>
+
+      <section class="lp-panel lp-account__recent" aria-labelledby="cuenta-recientes">
+        <div class="lp-panel__head">
+          <span class="lp-panel__icon"><i class="pi pi-history" aria-hidden="true"></i></span>
+          <h2 id="cuenta-recientes" class="lp-h3">Últimas proformas</h2>
+        </div>
+        @if (recientes.length) {
+          <div class="lp-pf-list">
+            @for (proforma of recientes; track proforma.codigo) {
+              <app-proforma-card [proforma]="proforma" />
+            }
+          </div>
+        } @else {
+          <p class="lp-panel__note">Cuando confirmes una reserva, aparecerá aquí con su código.</p>
+        }
+      </section>
+    </div>
+  </div>
+</main>

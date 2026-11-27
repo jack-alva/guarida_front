@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "codigo": "REP-001",
+    "nombre": "Filtro de aceite",
+    "descripcion": "Filtro de aceite para motor",
+    "categoria": "Filtros",
+    "marca": "Bosch",
+    "precio": 35.9,
+    "stock": 25,
+    "imagen": "https://www.densoautoparts.com/wp-content/uploads/2022/10/Oil-Filter-web2.png",
+    "demandaMensual": 85
+  },
+  {
+    "id": 2,
+    "codigo": "REP-002",
+    "nombre": "Pastillas de freno",
+    "descripcion": "Juego de pastillas de freno delanteras",
+    "categoria": "Frenos",
+    "marca": "Brembo",
+    "precio": 120,
+    "stock": 15,
+    "imagen": "https://www.densoautoparts.com/wp-content/uploads/2024/10/DENSO-Brake-Pads-D465B-Front-Clip-A-Straight-2.png",
+    "demandaMensual": 72
+  },
+  {
+    "id": 3,
+    "codigo": "REP-003",
+    "nombre": "Bujía",
+    "descripcion": "Bujía para motor de gasolina",
+    "categoria": "Motor",
+    "marca": "NGK",
+    "precio": 28.5,
+    "stock": 40,
+    "imagen": "https://cdn.club-magazin.autodoc.de/uploads/sites/11/2020/10/bujias.jpg",
+    "demandaMensual": 64
+  },
+  {
+    "id": 4,
+    "codigo": "REP-004",
+    "nombre": "Amortiguador delantero",
+    "descripcion": "Amortiguador delantero para automóvil",
+    "categoria": "Suspensión",
+    "marca": "Monroe",
+    "precio": 280,
+    "stock": 8,
+    "imagen": "https://cdn.club-magazin.autodoc.de/uploads/sites/11/2020/11/amortiguador-de-coche.jpg",
+    "demandaMensual": 51
+  },
+  {
+    "id": 5,
+    "codigo": "REP-005",
+    "nombre": "Correa de distribución",
+    "descripcion": "Correa de distribución para motor",
+    "categoria": "Motor",
+    "marca": "Gates",
+    "precio": 95,
+    "stock": 12,
+    "imagen": "https://blog.tiendasalfa.cl//wp-content/uploads/2024/06/Correas-de-distribucion-tipos.jpg",
+    "demandaMensual": 46
+  },
+  {
+    "id": 6,
+    "codigo": "REP-006",
+    "nombre": "Batería 12V",
+    "descripcion": "Batería automotriz de 12 voltios",
+    "categoria": "Eléctrico",
+    "marca": "ACDelco",
+    "precio": 420,
+    "stock": 6,
+    "imagen": "https://www.aibitech.com/101947-large_default/baterias-carros-17placas-100ah-cca750-338x174x218-238-mf-camiones-beste-pe-30h-750.jpg",
+    "demandaMensual": 38
+  },
+  {
+    "id": 7,
+    "codigo": "REP-007",
+    "nombre": "Radiador",
+    "descripcion": "Radiador para sistema de refrigeración",
+    "categoria": "Refrigeración",
+    "marca": "Valeo",
+    "precio": 350,
+    "stock": 7,
+    "imagen": "https://www.ford.mx/content/ford/mx/es_mx/home/blog/experto/para-que-sirve-radiador-enero2023/jcr:content/par/common_box_699144750/generalParsys/splitter/splitter1/image/image.imgs.620.high.jpg/1676490603850.jpg",
+    "demandaMensual": 32
+  },
+  {
+    "id": 8,
+    "codigo": "REP-008",
+    "nombre": "Alternador",
+    "descripcion": "Alternador para vehículo",
+    "categoria": "Eléctrico",
+    "marca": "Denso",
+    "precio": 580,
+    "stock": 5,
+    "imagen": "https://www.autofacil.es/wp-content/uploads/2021/05/alternador2.jpg",
+    "demandaMensual": 29
+  }
+]
