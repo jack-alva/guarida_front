@@ -8,7 +8,7 @@ import { EstadoOrdenCompra } from '../../class/models/estado-orden-compra';
   providedIn: 'root'
 })
 export class EstadoOrdenCompraService {
-  private apiUrl = 'http://localhost:8080/api' + '/estado-orden-compras'; // Adjust to backend endpoint
+  private apiUrl = 'https://guarida-back.onrender.com/api' + '/estado-orden-compras'; // Adjust to backend endpoint
 
   constructor(private http: HttpClient) { }
 

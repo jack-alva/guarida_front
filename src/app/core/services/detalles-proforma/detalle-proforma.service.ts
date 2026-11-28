@@ -5,7 +5,7 @@ import { DetalleProforma } from '../../class/models/detalle-proforma';
 
 @Injectable({ providedIn: 'root' })
 export class DetalleProformaService {
-  private readonly apiUrl = 'http://localhost:8080/api/detalle-proformas';
+  private readonly apiUrl = 'https://guarida-back.onrender.com/api/detalle-proformas';
   constructor(private http: HttpClient) {}
   getAll(): Observable<DetalleProforma[]> { return this.http.get<DetalleProforma[]>(this.apiUrl); }
   getById(id: number): Observable<DetalleProforma> { return this.http.get<DetalleProforma>(`${this.apiUrl}/${id}`); }

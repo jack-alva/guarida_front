@@ -5,7 +5,7 @@ import { Categoria } from '../../class/models/categoria';
 
 @Injectable({ providedIn: 'root' })
 export class CategoriaService {
-  private readonly apiUrl = 'http://localhost:8080/api/categorias';
+  private readonly apiUrl = 'https://guarida-back.onrender.com/api/categorias';
   constructor(private http: HttpClient) {}
   getAll(): Observable<Categoria[]> { return this.http.get<Categoria[]>(this.apiUrl); }
   create(categoria: Categoria): Observable<Categoria> { return this.http.post<Categoria>(this.apiUrl, categoria); }

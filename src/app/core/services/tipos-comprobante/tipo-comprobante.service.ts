@@ -8,7 +8,7 @@ import { TipoComprobante } from '../../class/models/tipo-comprobante';
   providedIn: 'root'
 })
 export class TipoComprobanteService {
-  private apiUrl = 'http://localhost:8080/api' + '/tipo-comprobantes'; // Adjust to backend endpoint
+  private apiUrl = 'https://guarida-back.onrender.com/api' + '/tipo-comprobantes'; // Adjust to backend endpoint
 
   constructor(private http: HttpClient) { }
 

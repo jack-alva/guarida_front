@@ -5,7 +5,7 @@ import { Proveedor } from '../../class/models/proveedor';
 
 @Injectable({ providedIn: 'root' })
 export class ProveedorService {
-  private readonly apiUrl = 'http://localhost:8080/api/proveedores';
+  private readonly apiUrl = 'https://guarida-back.onrender.com/api/proveedores';
   constructor(private http: HttpClient) {}
   getAll(): Observable<Proveedor[]> { return this.http.get<Proveedor[]>(this.apiUrl); }
   create(proveedor: Proveedor): Observable<Proveedor> { return this.http.post<Proveedor>(this.apiUrl, proveedor); }

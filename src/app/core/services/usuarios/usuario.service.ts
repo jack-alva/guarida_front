@@ -6,7 +6,7 @@ import { UsuarioResponse } from '../../class/dto/api-responses';
 
 @Injectable({ providedIn: 'root' })
 export class UsuarioService {
-  private readonly apiUrl = 'http://localhost:8080/api/usuarios';
+  private readonly apiUrl = 'https://guarida-back.onrender.com/api/usuarios';
   constructor(private http: HttpClient) {}
   getAll(): Observable<UsuarioResponse[]> { return this.http.get<UsuarioResponse[]>(this.apiUrl); }
   getById(id: number): Observable<UsuarioResponse> { return this.http.get<UsuarioResponse>(`${this.apiUrl}/${id}`); }

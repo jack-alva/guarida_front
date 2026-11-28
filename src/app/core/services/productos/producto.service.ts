@@ -9,7 +9,7 @@ type ProductoSemilla = { id: number; codigo: string; nombre: string; descripcion
 
 @Injectable({ providedIn: 'root' })
 export class ProductoService {
-  private readonly apiUrl = 'http://localhost:8080/api/productos';
+  private readonly apiUrl = 'https://guarida-back.onrender.com/api/productos';
   private readonly storageKey = 'laguarida_productos';
   private productos: Producto[] = (productosIniciales as ProductoSemilla[]).map(item => ({
     idProducto: item.id, codigo: item.codigo, nombre: item.nombre, descripcion: item.descripcion,

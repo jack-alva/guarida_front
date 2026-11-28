@@ -13,7 +13,7 @@ export type RegistroUsuario = RegisterRequest;
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly apiUrl = 'http://localhost:8080/api/auth';
+  private readonly apiUrl = 'https://guarida-back.onrender.com/api/auth';
   private readonly tokenKey = 'repuestos_token';
   private usuarioActual: Usuario | null = null;
 

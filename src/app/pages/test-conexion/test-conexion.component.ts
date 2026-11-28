@@ -45,7 +45,7 @@ export class TestConexionComponent {
 
     this.http
       .get<ConnectionResult>(
-        'http://localhost:8080/api/test/conexion'
+        'https://guarida-back.onrender.com/api/test/conexion'
       )
       .pipe(
         timeout(10000),
@@ -58,7 +58,7 @@ export class TestConexionComponent {
             if (fallo.status === 0) {
               this.error =
                 'No se pudo conectar con Spring Boot. ' +
-                'Comprueba que el backend esté ejecutándose en http://localhost:8080.';
+                'Comprueba que el backend esté ejecutándose en https://guarida-back.onrender.com.';
             } else {
               this.error =
                 `Spring Boot respondió con HTTP ${fallo.status}: ` +

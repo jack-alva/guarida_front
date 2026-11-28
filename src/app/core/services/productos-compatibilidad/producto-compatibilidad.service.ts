@@ -8,7 +8,7 @@ import { ProductoCompatibilidad } from '../../class/models/producto-compatibilid
   providedIn: 'root'
 })
 export class ProductoCompatibilidadService {
-  private apiUrl = 'http://localhost:8080/api' + '/producto-compatibilidades'; // Adjust to backend endpoint
+  private apiUrl = 'https://guarida-back.onrender.com/api' + '/producto-compatibilidades'; // Adjust to backend endpoint
 
   constructor(private http: HttpClient) { }
 

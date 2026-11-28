@@ -9,7 +9,7 @@ import { EmpleadoResponse } from '../../class/dto/api-responses';
   providedIn: 'root'
 })
 export class EmpleadoService {
-  private apiUrl = 'http://localhost:8080/api' + '/empleados'; // Adjust to backend endpoint
+  private apiUrl = 'https://guarida-back.onrender.com/api' + '/empleados'; // Adjust to backend endpoint
 
   constructor(private http: HttpClient) { }
 

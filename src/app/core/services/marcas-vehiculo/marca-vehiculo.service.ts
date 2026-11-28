@@ -8,7 +8,7 @@ import { MarcaVehiculo } from '../../class/models/marca-vehiculo';
   providedIn: 'root'
 })
 export class MarcaVehiculoService {
-  private apiUrl = 'http://localhost:8080/api' + '/marca-vehiculos'; // Adjust to backend endpoint
+  private apiUrl = 'https://guarida-back.onrender.com/api' + '/marca-vehiculos'; // Adjust to backend endpoint
 
   constructor(private http: HttpClient) { }
 

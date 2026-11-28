@@ -8,7 +8,7 @@ import { MarcaRepuesto } from '../../class/models/marca-repuesto';
   providedIn: 'root'
 })
 export class MarcaRepuestoService {
-  private apiUrl = 'http://localhost:8080/api' + '/marca-repuestos'; // Adjust to backend endpoint
+  private apiUrl = 'https://guarida-back.onrender.com/api' + '/marca-repuestos'; // Adjust to backend endpoint
 
   constructor(private http: HttpClient) { }
 

@@ -8,7 +8,7 @@ import { EstadoProforma } from '../../class/models/estado-proforma';
   providedIn: 'root'
 })
 export class EstadoProformaService {
-  private apiUrl = 'http://localhost:8080/api' + '/estado-proformas'; // Adjust to backend endpoint
+  private apiUrl = 'https://guarida-back.onrender.com/api' + '/estado-proformas'; // Adjust to backend endpoint
 
   constructor(private http: HttpClient) { }
 

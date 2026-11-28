@@ -8,7 +8,7 @@ import { ComprobantePago } from '../../class/models/comprobante-pago';
   providedIn: 'root'
 })
 export class ComprobantePagoService {
-  private apiUrl = 'http://localhost:8080/api' + '/comprobante-pagos'; // Adjust to backend endpoint
+  private apiUrl = 'https://guarida-back.onrender.com/api' + '/comprobante-pagos'; // Adjust to backend endpoint
 
   constructor(private http: HttpClient) { }
 

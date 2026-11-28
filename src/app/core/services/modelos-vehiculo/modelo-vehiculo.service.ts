@@ -8,7 +8,7 @@ import { ModeloVehiculo } from '../../class/models/modelo-vehiculo';
   providedIn: 'root'
 })
 export class ModeloVehiculoService {
-  private apiUrl = 'http://localhost:8080/api' + '/modelo-vehiculos'; // Adjust to backend endpoint
+  private apiUrl = 'https://guarida-back.onrender.com/api' + '/modelo-vehiculos'; // Adjust to backend endpoint
 
   constructor(private http: HttpClient) { }
 

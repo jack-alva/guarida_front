@@ -8,7 +8,7 @@ import { MetodoPago } from '../../class/models/metodo-pago';
   providedIn: 'root'
 })
 export class MetodoPagoService {
-  private apiUrl = 'http://localhost:8080/api' + '/metodo-pagos'; // Adjust to backend endpoint
+  private apiUrl = 'https://guarida-back.onrender.com/api' + '/metodo-pagos'; // Adjust to backend endpoint
 
   constructor(private http: HttpClient) { }
 
