@@ -8,6 +8,10 @@
       <a routerLink="/catalogo" class="lp-link">Hacer otro pedido <i class="pi pi-arrow-right" aria-hidden="true"></i></a>
     </header>
 
+    @if (error()) {
+      <p class="lp-alert lp-alert--error" role="alert">{{ error() }}</p>
+    }
+
     @if (proformas().length) {
       <div class="lp-tabs" role="tablist" aria-label="Filtrar proformas">
         <button type="button" role="tab" class="lp-tabs__tab" [attr.aria-selected]="pestana() === 'activas'" (click)="pestana.set('activas')">

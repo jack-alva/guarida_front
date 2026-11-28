@@ -128,7 +128,10 @@ export class DashboardComponent {
     this.empleadoService.getAll().subscribe({ next: items => this.empleados = items, error: () => undefined });
     this.metodoPagoService.getAll().subscribe({ next: items => this.metodosPago = items, error: () => undefined });
     this.tipoComprobanteService.getAll().subscribe({ next: items => this.tiposComprobante = items, error: () => undefined });
-    this.proformas = this.proformaService.obtenerTodas(); 
+    this.proformaService.obtenerTodas().subscribe({
+      next: items => this.proformas = items,
+      error: () => this.error = 'No se pudieron cargar las proformas del backend.'
+    });
     if (this.authService.obtenerRol() !== 'ADMINISTRADOR') return;
     this.rolService.getAll().subscribe({ next: roles => this.roles = roles, error: () => this.errorUsuarios = 'No se pudieron cargar los roles.' });
     this.usuarioService.getAll().subscribe({
@@ -200,8 +203,10 @@ export class DashboardComponent {
 
   actualizarEstado(proforma: Proforma, estado: EstadoProformaNombre): void { 
     if (proforma.idProforma === undefined) return;
-    this.proformaService.actualizarEstado(proforma.idProforma, estado); 
-    this.refrescar(); 
+    this.proformaService.actualizarEstado(proforma.idProforma, estado).subscribe({
+      next: () => this.refrescar(),
+      error: () => this.error = 'No se pudo actualizar el estado de la proforma.'
+    });
   }
 
   registrarPago(proforma: Proforma): void {
@@ -263,7 +268,13 @@ export class DashboardComponent {
       metodoPago, tipoComprobante, numeroComprobante: `CP-${Date.now()}`, montoTotalPagado: proforma.total
     };
     this.comprobantePagoService.create(comprobante).subscribe({
-      next: () => { if (proforma.idProforma !== undefined) this.proformaService.registrarPago(proforma.idProforma); this.mostrarFormularioPago = false; this.refrescar(); },
+      next: () => {
+        if (proforma.idProforma === undefined) return;
+        this.proformaService.registrarPago(proforma.idProforma).subscribe({
+          next: () => { this.mostrarFormularioPago = false; this.refrescar(); },
+          error: () => this.error = 'El comprobante se registró, pero no se pudo actualizar el estado de la proforma.'
+        });
+      },
       error: () => this.error = 'No se pudo registrar el comprobante de pago.'
     });
   }

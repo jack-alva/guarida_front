@@ -16,6 +16,7 @@ export class MisProformasComponent {
   private readonly proformaService = inject(ProformaService);
 
   readonly proformas = signal<Proforma[]>([]);
+  readonly error = signal('');
   readonly pestana = signal<'activas' | 'historial'>('activas');
 
   readonly activas = computed(() => this.proformas().filter(proforma => estaActiva(proforma.estadoProforma?.nombre)));
@@ -23,10 +24,12 @@ export class MisProformasComponent {
   readonly lista = computed(() => this.pestana() === 'activas' ? this.activas() : this.historial());
 
   constructor() {
-    this.proformaService.vencerReservasExpiradas();
-    const propias = this.proformaService.obtenerProformasUsuario()
-      .sort((a, b) => new Date(b.fechaEmision ?? 0).getTime() - new Date(a.fechaEmision ?? 0).getTime());
-    this.proformas.set(propias);
-    if (!this.activas().length && this.historial().length) this.pestana.set('historial');
+    this.proformaService.obtenerProformasUsuario().subscribe({
+      next: propias => {
+        this.proformas.set(propias.sort((a, b) => new Date(b.fechaEmision ?? 0).getTime() - new Date(a.fechaEmision ?? 0).getTime()));
+        if (!this.activas().length && this.historial().length) this.pestana.set('historial');
+      },
+      error: () => this.error.set('No pudimos cargar tus proformas. Actualiza la página o vuelve a iniciar sesión.')
+    });
   }
 }

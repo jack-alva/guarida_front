@@ -33,8 +33,8 @@
           <span class="lp-panel__icon"><i class="pi pi-bookmark" aria-hidden="true"></i></span>
           <h2 id="cuenta-reservas" class="lp-h3">Reservas activas</h2>
         </div>
-        <p class="lp-big lp-big--sm">{{ activas.length }}</p>
-        @if (proximaAVencer; as proxima) {
+        <p class="lp-big lp-big--sm">{{ activas().length }}</p>
+        @if (proximaAVencer(); as proxima) {
           <p class="lp-panel__note">
             <strong>{{ proxima.codigo }}</strong> vence en {{ horas(proxima.fechaVencimientoReserva) }} h. Recógela a tiempo.
           </p>
@@ -62,9 +62,9 @@
           <span class="lp-panel__icon"><i class="pi pi-history" aria-hidden="true"></i></span>
           <h2 id="cuenta-recientes" class="lp-h3">Últimas proformas</h2>
         </div>
-        @if (recientes.length) {
+        @if (recientes().length) {
           <div class="lp-pf-list">
-            @for (proforma of recientes; track proforma.codigo) {
+            @for (proforma of recientes(); track proforma.codigo) {
               <app-proforma-card [proforma]="proforma" />
             }
           </div>

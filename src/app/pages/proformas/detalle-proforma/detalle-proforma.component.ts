@@ -39,7 +39,6 @@ export class DetalleProformaComponent {
   readonly pasos = PASOS_PROFORMA.map(estado => ({ estado, etiqueta: ESTADO_INFO[estado].etiqueta }));
 
   constructor() {
-    this.service.vencerReservasExpiradas();
     const ruta = inject(ActivatedRoute);
     ruta.paramMap.subscribe(params => this.cargar(params.get('codigo') ?? ''));
     ruta.queryParamMap.subscribe(params => this.recienCreada.set(params.get('nueva') === '1'));
@@ -48,11 +47,15 @@ export class DetalleProformaComponent {
   anular(): void {
     const actual = this.proforma();
     if (actual?.idProforma === undefined) return;
-    this.service.actualizarEstado(actual.idProforma, 'CANCELADO');
-    this.confirmandoAnulacion.set(false);
-    this.recienCreada.set(false);
-    this.cargar(actual.codigo);
-    this.messageService.add({ severity: 'info', summary: 'Reserva anulada', detail: `${actual.codigo}: las unidades volvieron al stock.`, life: 4000 });
+    this.service.actualizarEstado(actual.idProforma, 'CANCELADO').subscribe({
+      next: actualizada => {
+        this.proforma.set(actualizada);
+        this.confirmandoAnulacion.set(false);
+        this.recienCreada.set(false);
+        this.messageService.add({ severity: 'info', summary: 'Reserva anulada', detail: `${actual.codigo}: las unidades volvieron al stock.`, life: 4000 });
+      },
+      error: () => this.messageService.add({ severity: 'error', summary: 'No se pudo anular', detail: 'Vuelve a intentarlo en unos momentos.', life: 4000 })
+    });
   }
 
   /** Comparte el código (WhatsApp, etc.) o lo copia si el navegador no permite compartir. */
@@ -77,7 +80,10 @@ export class DetalleProformaComponent {
   }
 
   private cargar(codigo: string): void {
-    const encontrada = this.service.obtenerPorCodigo(codigo);
-    this.proforma.set(encontrada ? { ...encontrada } : undefined);
+    this.proforma.set(undefined);
+    this.service.obtenerPorCodigo(codigo).subscribe({
+      next: encontrada => this.proforma.set(encontrada),
+      error: () => this.proforma.set(undefined)
+    });
   }
 }

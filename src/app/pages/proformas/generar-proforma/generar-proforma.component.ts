@@ -61,13 +61,16 @@ export class GenerarProformaComponent {
       return;
     }
     this.confirmando.set(true);
-    const resultado = this.proformaService.generarProforma({ vehiculoCliente: this.vehiculo(), whatsapp: this.whatsapp() });
-    this.confirmando.set(false);
-    if (!resultado) {
-      this.error.set('No pudimos reservar. Tu sesión pudo haber expirado: vuelve a iniciar sesión e inténtalo otra vez.');
-      return;
-    }
-    // La confirmación vive en la URL de la proforma: recargar o volver no la pierde.
-    this.router.navigate(['/proformas', resultado.codigo], { queryParams: { nueva: 1 }, replaceUrl: true });
+    this.proformaService.generarProforma({ vehiculoCliente: this.vehiculo(), whatsapp: this.whatsapp() }).subscribe({
+      next: resultado => {
+        this.confirmando.set(false);
+        // La confirmación vive en la URL de la proforma: recargar o volver no la pierde.
+        this.router.navigate(['/proformas', resultado.codigo], { queryParams: { nueva: 1 }, replaceUrl: true });
+      },
+      error: error => {
+        this.confirmando.set(false);
+        this.error.set(error?.error?.mensaje ?? 'No pudimos guardar la reserva. Revisa tu sesión y el stock disponible e inténtalo de nuevo.');
+      }
+    });
   }
 }
